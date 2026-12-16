@@ -1,0 +1,137 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block title %}Pulse — мессенджер в реальном времени: чаты, каналы, звонки и шифрование{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'chat/landing.css' %}">
+<link rel="preload" as="image" href="{% static 'chat/site/group-light.webp' %}" media="(prefers-color-scheme: light)">
+<link rel="preload" as="image" href="{% static 'chat/site/group-dark.webp' %}" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ site_url }}/#website",
+      "url": "{{ site_url }}/",
+      "name": "Pulse",
+      "inLanguage": "ru"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Pulse",
+      "url": "{{ site_url }}/",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS",
+      "browserRequirements": "Требуется современный браузер с поддержкой WebSocket и WebRTC",
+      "inLanguage": "ru",
+      "image": "{{ site_url }}{% static 'chat/site/og.png' %}",
+      "screenshot": "{{ site_url }}{% static 'chat/site/group-light.webp' %}",
+      "description": "Мессенджер в реальном времени: личные чаты, группы и каналы, аудио- и видеозвонки, секретные чаты со сквозным шифрованием, стикеры, голосовые сообщения и push-уведомления.",
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "featureList": ["Личные чаты и группы", "Каналы", "Аудио- и видеозвонки", "Секретные чаты со сквозным шифрованием", "Исчезающие сообщения", "Голосовые сообщения", "Стикеры и GIF", "Push-уведомления", "Установка как приложение (PWA)"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Pulse бесплатный?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Да. Регистрация и все функции бесплатны, а исходный код открыт на GitHub."}},
+        {"@type": "Question", "name": "Нужно ли что-то устанавливать?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение (PWA)."}},
+        {"@type": "Question", "name": "Как работают секретные чаты?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может прочитать переписку."}}
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+{% block body %}
+<header class="l-nav">
+  <a class="brand" href="/" aria-label="Pulse, на главную">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
+    <span>Pulse</span>
+  </a>
+  <nav class="l-nav-links" aria-label="Навигация">
+    <a href="#features">Возможности</a>
+    <a href="#security">Безопасность</a>
+    <a href="#faq">Вопросы</a>
+    <a class="btn btn-ghost" href="{% url 'login' %}">Войти</a>
+  </nav>
+</header>
+
+<main>
+  <section class="l-hero">
+    <div class="l-hero-text">
+      <h1>Мессенджер в&nbsp;реальном времени</h1>
+      <p class="l-lead">Pulse — это чаты, группы и каналы, аудио- и видеозвонки и секретные чаты со сквозным шифрованием. Сообщения приходят мгновенно, работает в браузере и ставится на телефон как приложение.</p>
+      <div class="l-cta">
+        <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
+        <a class="btn btn-ghost btn-lg" href="{% url 'login' %}">У меня уже есть аккаунт</a>
+      </div>
+      <p class="l-note">Бесплатно · без установки · <a href="{{ github_url }}" rel="noopener">открытый код</a></p>
+    </div>
+    <picture class="l-shot">
+      <source srcset="{% static 'chat/site/group-dark.webp' %}" media="(prefers-color-scheme: dark)">
+      <img src="{% static 'chat/site/group-light.webp' %}" width="1280" height="820"
+           alt="Окно Pulse: список чатов и групповая переписка с ответом, файлом, фото и голосовым сообщением">
+    </picture>
+  </section>
+
+  <section class="l-section" id="features" aria-labelledby="features-title">
+    <h2 id="features-title">Всё, что нужно для общения</h2>
+    <ul class="l-grid">
+      <li><h3>Мгновенные сообщения</h3><p>WebSocket доставляет сообщения, статусы «печатает» и «прочитано» без задержек. Ответы, правка, реакции, закрепы и пересылка.</p></li>
+      <li><h3>Группы и каналы</h3><p>Группы с ролями и каналы с администраторами, публичной ссылкой и счётчиком подписчиков.</p></li>
+      <li><h3>Звонки</h3><p>Аудио- и видеозвонки один на один через WebRTC: демонстрация экрана, смена камеры, звонок в свёрнутом окне.</p></li>
+      <li><h3>Голосовые, фото и файлы</h3><p>Запись голосовых с волной, быстрые превью фото, просмотрщик с жестами и загрузка любых файлов.</p></li>
+      <li><h3>Стикеры и GIF</h3><p>Собственный набор стикеров, эмодзи и поиск GIF прямо в поле ввода.</p></li>
+      <li><h3>Как приложение</h3><p>Устанавливается на телефон и компьютер, присылает push-уведомления и открывается даже без сети.</p></li>
+    </ul>
+  </section>
+
+  <section class="l-section l-split" id="security" aria-labelledby="security-title">
+    <div>
+      <h2 id="security-title">Секретные чаты со сквозным шифрованием</h2>
+      <p>Ключи создаются на вашем устройстве и никогда его не покидают. Текст, фото, файлы и голосовые шифруются алгоритмами ECDH P-256 и AES-256-GCM. Сервер хранит только шифротекст.</p>
+      <ul class="l-checks">
+        <li>Сверка ключей по эмодзи-отпечатку</li>
+        <li>Исчезающие сообщения: от 30 секунд до недели</li>
+        <li>Поиск и пересылка не видят секретную переписку</li>
+      </ul>
+    </div>
+    <img src="{% static 'chat/site/secret-640.webp' %}" srcset="{% static 'chat/site/secret-640.webp' %} 640w, {% static 'chat/site/secret.webp' %} 1280w"
+         sizes="(max-width: 900px) 100vw, 560px" width="640" height="410" loading="lazy" decoding="async"
+         alt="Секретный чат Pulse с отпечатком ключа шифрования">
+  </section>
+
+  <section class="l-section l-split l-split-rev" aria-labelledby="calls-title">
+    <div>
+      <h2 id="calls-title">Звонки и каналы</h2>
+      <p>Позвоните в один клик прямо из чата. Ведите канал для своей аудитории: подписчики читают посты и ставят реакции, а публикуют только администраторы.</p>
+    </div>
+    <img src="{% static 'chat/site/call-640.webp' %}" srcset="{% static 'chat/site/call-640.webp' %} 640w, {% static 'chat/site/call.webp' %} 1280w"
+         sizes="(max-width: 900px) 100vw, 560px" width="640" height="410" loading="lazy" decoding="async"
+         alt="Видеозвонок в мессенджере Pulse">
+  </section>
+
+  <section class="l-section" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">Частые вопросы</h2>
+    <details><summary>Pulse бесплатный?</summary><p>Да. Регистрация и все функции бесплатны, а исходный код открыт на <a href="{{ github_url }}" rel="noopener">GitHub</a>.</p></details>
+    <details><summary>Нужно ли что-то устанавливать?</summary><p>Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение (PWA).</p></details>
+    <details><summary>Как работают секретные чаты?</summary><p>Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может прочитать переписку.</p></details>
+  </section>
+
+  <section class="l-final">
+    <h2>Начните общаться за минуту</h2>
+    <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
+  </section>
+</main>
+
+<footer class="l-footer">
+  <span>© Pulse</span>
+  <a href="{{ github_url }}" rel="noopener">GitHub</a>
+  <a href="{% url 'login' %}">Войти</a>
+  <a href="{% url 'signup' %}">Регистрация</a>
+</footer>
+{% endblock %}

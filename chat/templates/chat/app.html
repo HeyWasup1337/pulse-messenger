@@ -1,0 +1,143 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block body_class %}app-page{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block head %}{{ ice_servers|json_script:"ice-servers" }}<script type="module" src="{% static 'chat/app.js' %}"></script>{% endblock %}
+{% block body %}
+<div class="app" id="app" data-view="list">
+  <aside class="sidebar" aria-label="Чаты">
+    <header class="side-head">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
+        <span>Pulse</span>
+      </div>
+      <div class="me">
+        <button class="icon-btn" id="new-group" type="button" title="Создать: группа, канал, секретный чат" aria-label="Создать" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+        </button>
+        <button class="avatar-btn" id="me-btn" type="button" title="Профиль" aria-label="Профиль"><span class="avatar sm" id="me-avatar"></span></button>
+      </div>
+    </header>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Поиск людей и чатов" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="side-scroll">
+      <section id="search-results" class="search-results" hidden>
+        <h3 class="side-label" id="people-label">Люди</h3>
+        <ul class="list" id="people"></ul>
+        <h3 class="side-label" id="channels-label" hidden>Каналы</h3>
+        <ul class="list" id="channels-found"></ul>
+        <h3 class="side-label" id="found-label" hidden>Сообщения</h3>
+        <ul class="list" id="found"></ul>
+      </section>
+      <button class="item archive-row" id="archive-row" type="button" hidden>
+        <span class="avatar ghost"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></span>
+        <span class="item-main"><span class="item-name">Архив</span><span class="item-preview" id="archive-preview"></span></span>
+        <span class="unread muted-badge" id="archive-unread" hidden></span>
+      </button>
+      <h3 class="side-label" id="chats-label">Чаты</h3>
+      <ul class="list" id="conversations"></ul>
+      <div class="side-empty" id="side-empty" hidden>
+        <p>Пока нет чатов.</p>
+        <p class="muted">Найдите собеседника по имени в поиске выше.</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat" aria-live="off">
+    <div class="chat-empty" id="chat-empty">
+      <div class="chat-empty-art" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></div>
+      <h2>Выберите чат</h2>
+      <p class="muted">или найдите человека через поиск</p>
+    </div>
+    <header class="chat-head" id="chat-head" hidden>
+      <button class="icon-btn back" id="back" aria-label="Назад к чатам">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="chat-info" id="chat-info" type="button" aria-label="Информация о чате">
+        <span class="avatar" id="peer-avatar"></span>
+        <span class="chat-title">
+          <strong id="peer-name"></strong>
+          <span class="status" id="peer-status"></span>
+        </span>
+      </button>
+      <div class="head-actions">
+        <button class="icon-btn" id="call-audio-btn" type="button" aria-label="Позвонить" title="Позвонить" hidden>
+          <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+        </button>
+        <button class="icon-btn" id="call-video-btn" type="button" aria-label="Видеозвонок" title="Видеозвонок" hidden>
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+        </button>
+        <button class="icon-btn" id="chat-search-btn" type="button" aria-label="Поиск в чате" title="Поиск в чате">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="chat-search" id="chat-search" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="chat-search-input" type="search" placeholder="Поиск в этом чате" autocomplete="off">
+      <span class="muted" id="chat-search-count"></span>
+      <button class="icon-btn" type="button" id="chat-search-up" aria-label="Предыдущий"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="icon-btn" type="button" id="chat-search-down" aria-label="Следующий"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="icon-btn" type="button" id="chat-search-close" aria-label="Закрыть поиск"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="pinned-bar" id="pinned-bar" hidden>
+      <button class="pinned-main" type="button" id="pinned-open">
+        <span class="pinned-line"></span>
+        <span class="pinned-text"><b>Закреплённое сообщение</b><span id="pinned-snippet"></span></span>
+      </button>
+      <button class="icon-btn" type="button" id="pinned-close" aria-label="Открепить" title="Открепить">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="scroller" id="scroller" hidden>
+      <div class="sentinel" id="sentinel"><span class="spinner" aria-hidden="true"></span></div>
+      <div class="msg-list" id="messages" role="log" aria-label="Сообщения"></div>
+      <div class="sentinel" id="sentinel-bottom"><span class="spinner" aria-hidden="true"></span></div>
+    </div>
+    <button class="jump" id="jump" hidden aria-label="Вниз к новым сообщениям">
+      <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span class="badge" id="jump-count" hidden></span>
+    </button>
+    <div class="composer-wrap" id="composer-wrap" hidden>
+      <div class="ctx-bar" id="ctx-bar" hidden>
+        <span class="ctx-icon" id="ctx-icon"></span>
+        <div class="ctx-text"><strong id="ctx-title"></strong><span id="ctx-snippet"></span></div>
+        <button class="icon-btn" type="button" id="ctx-cancel" aria-label="Отменить">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="tray" id="tray" hidden></div>
+      <form class="composer" id="composer">
+        <button class="icon-btn attach" type="button" id="attach" aria-label="Прикрепить файл" title="Фото или файл">
+          <svg viewBox="0 0 24 24"><path d="M20 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1l8.7-8.7a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+        </button>
+        <input type="file" id="file-input" multiple hidden>
+        <div class="input-box">
+          <textarea id="input" rows="1" placeholder="Сообщение" maxlength="4000" enterkeyhint="send" aria-label="Сообщение"></textarea>
+          <button class="icon-btn emoji-toggle" type="button" id="emoji-btn" aria-label="Эмодзи" title="Эмодзи">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01"/></svg>
+          </button>
+          <div class="recording" id="recording" hidden>
+            <span class="rec-dot"></span><span class="rec-time" id="rec-time">0:00</span>
+            <div class="rec-wave" id="rec-wave"></div>
+            <button class="icon-btn" type="button" id="rec-cancel" aria-label="Удалить запись" title="Удалить">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="send mic" id="mic" type="button" aria-label="Записать голосовое" title="Голосовое сообщение">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button class="send" id="send" type="submit" aria-label="Отправить" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>
+        </button>
+      </form>
+      <div class="composer-note" id="composer-note" hidden></div>
+    </div>
+    <div class="dropzone" id="dropzone" hidden><div>Отпустите, чтобы прикрепить</div></div>
+  </main>
+  <div class="menu" id="menu" role="menu" hidden></div>
+  <div class="conn" id="conn" popover="manual" hidden><span class="spinner"></span><span id="conn-text">Подключение…</span></div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs><radialGradient id="g" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#8b8cf8"/><stop offset="1" stop-color="#5b5ff0"/></radialGradient></defs>
+<ellipse cx="128" cy="236" rx="70" ry="10" fill="#000" opacity=".12"/>
+<path d="M128 40c58 0 92 40 92 96s-30 92-92 92-92-36-92-92 34-96 92-96z" fill="url(#g)" stroke="#fff" stroke-width="8"/>
+<ellipse cx="96" cy="74" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-20 96 74)"/>
+<ellipse cx="82" cy="146" rx="12" ry="7" fill="#fff" opacity=".35"/><ellipse cx="174" cy="146" rx="12" ry="7" fill="#fff" opacity=".35"/><path transform="translate(86 102)" d="M14 0l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#facc15" stroke="#b45309" stroke-width="2"/><path transform="translate(142 102)" d="M14 0l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#facc15" stroke="#b45309" stroke-width="2"/><ellipse cx="128" cy="160" rx="12" ry="15" fill="#1f2040"/><g fill="#facc15" stroke="#fff" stroke-width="3"><path d="M44 52l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/><path d="M206 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/></g>
+</svg>

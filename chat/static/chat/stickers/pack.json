@@ -1,0 +1,86 @@
+{
+ "id": "pip",
+ "title": "Пип",
+ "stickers": [
+  {
+   "name": "hi",
+   "label": "Привет"
+  },
+  {
+   "name": "love",
+   "label": "Люблю"
+  },
+  {
+   "name": "lol",
+   "label": "Ха-ха"
+  },
+  {
+   "name": "wow",
+   "label": "Ого"
+  },
+  {
+   "name": "cool",
+   "label": "Круто"
+  },
+  {
+   "name": "sad",
+   "label": "Грустно"
+  },
+  {
+   "name": "angry",
+   "label": "Злюсь"
+  },
+  {
+   "name": "sleepy",
+   "label": "Сплю"
+  },
+  {
+   "name": "thinking",
+   "label": "Хм"
+  },
+  {
+   "name": "wink",
+   "label": "Подмигнул"
+  },
+  {
+   "name": "party",
+   "label": "Ура"
+  },
+  {
+   "name": "like",
+   "label": "Класс"
+  },
+  {
+   "name": "coffee",
+   "label": "Кофе"
+  },
+  {
+   "name": "fire",
+   "label": "Огонь"
+  },
+  {
+   "name": "kiss",
+   "label": "Чмок"
+  },
+  {
+   "name": "gift",
+   "label": "Подарок"
+  },
+  {
+   "name": "rocket",
+   "label": "Поехали"
+  },
+  {
+   "name": "ok",
+   "label": "Окей"
+  },
+  {
+   "name": "shock",
+   "label": "Шок"
+  },
+  {
+   "name": "star",
+   "label": "Восторг"
+  }
+ ]
+}

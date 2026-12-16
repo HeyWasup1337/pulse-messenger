@@ -1,0 +1,52 @@
+/* Public landing page (the only page meant for search engines). Builds on app.css tokens. */
+.landing-page { height: auto; min-height: 100%; overflow-x: hidden;
+  background: radial-gradient(1100px 600px at 0% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent),
+              radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent), var(--bg); }
+html:has(.landing-page) { height: auto; }
+.landing-page a { color: inherit; }
+.landing-page .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.btn-lg { padding: 14px 22px; font-size: 16px; border-radius: 14px; }
+
+.l-nav { max-width: 1180px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.l-nav .brand { text-decoration: none; }
+.l-nav-links { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+.l-nav-links a:not(.btn) { text-decoration: none; color: var(--muted); }
+.l-nav-links a:not(.btn):hover { color: var(--text); }
+
+.l-hero { max-width: 1180px; margin: 0 auto; padding: 40px 24px 64px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
+.l-hero h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 18px; }
+.l-lead { font-size: 18px; line-height: 1.6; color: var(--muted); margin: 0 0 28px; }
+.l-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.l-note { margin: 18px 0 0; font-size: 14px; color: var(--muted); }
+.l-shot img, .l-split img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+
+.l-section { max-width: 1180px; margin: 0 auto; padding: 56px 24px; }
+.l-section h2, .l-final h2 { font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -.02em; margin: 0 0 24px; }
+.l-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.l-grid li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.l-grid h3 { margin: 0 0 8px; font-size: 18px; }
+.l-grid p, .l-split p, .l-section details p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+.l-split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.l-split-rev > div { order: 2; }
+.l-checks { padding: 0; margin: 18px 0 0; list-style: none; display: grid; gap: 10px; }
+.l-checks li { padding-left: 28px; position: relative; }
+.l-checks li::before { content: ""; position: absolute; left: 0; top: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 12px no-repeat; }
+
+.l-section details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; }
+.l-section summary { cursor: pointer; font-weight: 600; }
+.l-section details[open] summary { margin-bottom: 8px; }
+
+.l-final { text-align: center; padding: 64px 24px 80px; }
+.l-footer { max-width: 1180px; margin: 0 auto; padding: 24px; border-top: 1px solid var(--line); display: flex; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.l-footer a { text-decoration: none; }
+.l-footer span { margin-right: auto; }
+
+@media (max-width: 900px) {
+  .l-hero, .l-split { grid-template-columns: 1fr; gap: 28px; }
+  .l-split-rev > div { order: 0; }
+  .l-grid { grid-template-columns: 1fr; }
+  .l-nav-links a:not(.btn) { display: none; }
+  .l-hero { padding-top: 16px; }
+}

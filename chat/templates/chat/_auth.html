@@ -1,0 +1,25 @@
+{% extends "chat/base.html" %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<main class="auth-card">
+  <div class="brand brand-lg">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
+    <span>Pulse</span>
+  </div>
+  <h1>{% block heading %}{% endblock %}</h1>
+  <p class="muted">{% block sub %}{% endblock %}</p>
+  <form method="post" class="auth-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+    {% for field in form %}
+      <label class="field">
+        <span>{{ field.label }}</span>
+        {{ field }}
+        {% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+      </label>
+    {% endfor %}
+    <button class="btn btn-primary btn-block" type="submit">{% block submit %}{% endblock %}</button>
+  </form>
+  <p class="auth-switch">{% block switch %}{% endblock %}</p>
+</main>
+{% endblock %}
