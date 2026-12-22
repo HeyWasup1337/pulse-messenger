@@ -1,5 +1,5 @@
 // Pulse service worker: instant app shell, cached media, offline page, push notifications.
-const VERSION = "pulse-v8";
+const VERSION = "pulse-v9";
 const SHELL_CACHE = `${VERSION}-shell`;
 const MEDIA_CACHE = "pulse-media"; // attachment URLs are immutable, so this survives version bumps
 const MEDIA_LIMIT = 300;
@@ -7,6 +7,8 @@ const SHELL = [
   "/offline/",
   "/static/chat/app.css",
   "/static/chat/app.js",
+  "/static/chat/i18n.js",
+  "/static/chat/ru.js",
   "/static/chat/util.js",
   "/static/chat/socket.js",
   "/static/chat/media.js",
@@ -80,7 +82,7 @@ self.addEventListener("push", (event) => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     if (wins.some((w) => w.focused)) return; // the open tab already shows it
     await self.registration.showNotification(data.title || "Pulse", {
-      body: data.body || "Новое сообщение",
+      body: data.body || (navigator.language.startsWith("ru") ? "Новое сообщение" : "New message"),
       icon: data.icon || "/static/chat/icons/icon-192.png",
       badge: "/static/chat/icons/icon-192.png",
       tag: data.tag || `conv-${data.conversation || "x"}`,

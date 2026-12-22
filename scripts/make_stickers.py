@@ -84,26 +84,26 @@ EXTRAS = {
 }
 
 STICKERS = [
-    ("hi", "cobalt", "dots", "smile", "wave", "Привет"),
-    ("love", "red", "hearts", "smile", "heart", "Люблю"),
-    ("lol", "sun", "happy", "grin", "sweat", "Ха-ха"),
-    ("wow", "sky", "wide", "o", "sparkles", "Ого"),
-    ("cool", "teal", "shades", "smile", None, "Круто"),
-    ("sad", "sky", "sad", "frown", None, "Грустно"),
-    ("angry", "red", "angry", "zigzag", None, "Злюсь"),
-    ("sleepy", "cobalt", "closed", "flat", "zzz", "Сплю"),
-    ("thinking", "moss", "dots", "flat", "question", "Хм"),
-    ("wink", "sun", "wink", "tongue", None, "Подмигнул"),
-    ("party", "cobalt", "happy", "grin", "party", "Ура"),
-    ("like", "teal", "happy", "smile", "thumb", "Класс"),
-    ("coffee", "sun", "closed", "smile", "coffee", "Кофе"),
-    ("fire", "red", "stars", "grin", "fire", "Огонь"),
-    ("kiss", "red", "closed", "kiss", "heart", "Чмок"),
-    ("gift", "moss", "stars", "grin", "gift", "Подарок"),
-    ("rocket", "sky", "wide", "grin", "rocket", "Поехали"),
-    ("ok", "moss", "dots", "smile", "ok", "Окей"),
-    ("shock", "sun", "wide", "o", "sweat", "Шок"),
-    ("star", "cobalt", "stars", "o", "sparkles", "Восторг"),
+    ("hi", "cobalt", "dots", "smile", "wave", "Hi"),
+    ("love", "red", "hearts", "smile", "heart", "Love"),
+    ("lol", "sun", "happy", "grin", "sweat", "Haha"),
+    ("wow", "sky", "wide", "o", "sparkles", "Wow"),
+    ("cool", "teal", "shades", "smile", None, "Cool"),
+    ("sad", "sky", "sad", "frown", None, "Sad"),
+    ("angry", "red", "angry", "zigzag", None, "Angry"),
+    ("sleepy", "cobalt", "closed", "flat", "zzz", "Sleepy"),
+    ("thinking", "moss", "dots", "flat", "question", "Hmm"),
+    ("wink", "sun", "wink", "tongue", None, "Wink"),
+    ("party", "cobalt", "happy", "grin", "party", "Hooray"),
+    ("like", "teal", "happy", "smile", "thumb", "Nice"),
+    ("coffee", "sun", "closed", "smile", "coffee", "Coffee"),
+    ("fire", "red", "stars", "grin", "fire", "Fire"),
+    ("kiss", "red", "closed", "kiss", "heart", "Kiss"),
+    ("gift", "moss", "stars", "grin", "gift", "Gift"),
+    ("rocket", "sky", "wide", "grin", "rocket", "Let’s go"),
+    ("ok", "moss", "dots", "smile", "ok", "Okay"),
+    ("shock", "sun", "wide", "o", "sweat", "Shock"),
+    ("star", "cobalt", "stars", "o", "sparkles", "Amazed"),
 ]
 
 
@@ -119,7 +119,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, color, eye, m, extra, _ in STICKERS:
         (OUT / f"{name}.svg").write_text(sticker(name, color, eye, m, extra), encoding="utf-8")
-    pack = {"id": "pip", "title": "Пип", "stickers": [{"name": n, "label": label} for n, *_, label in STICKERS]}
+    pack = {"id": "pip", "title": "Pip", "stickers": [{"name": n, "label": label} for n, *_, label in STICKERS]}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(STICKERS)} stickers -> {OUT}")
 

@@ -1,19 +1,20 @@
 // Emoji picker: system emoji only (no image sprites), recent ones remembered locally.
 // In the composer it also has Stickers (the app's own pack) and GIF (Tenor search, when enabled).
+import { tr } from "./i18n.js";
 import { h, api } from "./util.js";
 
 export const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥", "🎉", "🙏"];
 
 const CATEGORIES = [
-  ["🕘", "Недавние", null],
-  ["😀", "Смайлы", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👻 👽 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾"],
-  ["👋", "Жесты и люди", "👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🧠 👀 👁️ 👅 👄 👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 👨‍💻 👩‍💻 👨‍🎓 👩‍🎓 👨‍🏫 👩‍🏫 🧑‍🚀 🕺 💃 👯 🧘 🏃 🚶"],
-  ["❤️", "Сердца и символы", "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 💢 💥 💫 💦 💨 🕳️ 💬 💭 💤 ✅ ☑️ ✔️ ❌ ❎ ➕ ➖ ❓ ❗ ‼️ ⁉️ ⚠️ 🚫 ⭐ 🌟 ✨ ⚡ 🔥 🎵 🎶 ➡️ ⬅️ ⬆️ ⬇️ 🔄 🆗 🆕 🆒 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪"],
-  ["🐶", "Животные и природа", "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐅 🐆 🦓 🐘 🦒 🐪 🐄 🐎 🐖 🐑 🐐 🐕 🐈 🌵 🎄 🌲 🌳 🌴 🌱 🌿 🍀 🍁 🍂 🌷 🌹 🌺 🌸 🌼 🌻 🌞 🌝 🌚 🌙 🌍 🪐 ⭐ ☀️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 🌈 🌊"],
-  ["🍕", "Еда", "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥒 🌶️ 🌽 🥕 🥔 🥐 🍞 🥖 🧀 🥚 🍳 🥞 🥓 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍰 🎂 🧁 🍩 🍪 🍫 🍬 🍭 🍯 🥛 ☕ 🍵 🧃 🥤 🍺 🍻 🥂 🍷 🍸 🍹 🧉"],
-  ["⚽", "Занятия", "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏒 🏑 🏏 ⛳ 🏹 🎣 🥊 🥋 🎽 🛹 ⛸️ 🎿 🏂 🏋️ 🤸 ⛹️ 🤺 🏊 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ 🎫 🎟️ 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🧩"],
-  ["🚗", "Путешествия", "🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚜 🛵 🏍️ 🚲 🛴 🚨 🚔 🚍 🚘 🚖 ✈️ 🛫 🛬 🚀 🛸 🚁 ⛵ 🚤 🛳️ 🚢 ⚓ 🚧 ⛽ 🚦 🗺️ 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🏕️ 🏠 🏡 🏢 🏬 🏥 🏦 🏨 🏫 🕌 ⛪ 🌃 🌆 🌇 🌉"],
-  ["💡", "Предметы", "⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 ⏰ ⏳ 🔋 🔌 💡 🔦 🕯️ 💸 💵 💰 💳 💎 ⚖️ 🔧 🔨 🛠️ ⚙️ 🧲 🔫 💣 🔪 🛡️ 🔮 🧿 💊 💉 🧬 🔬 🔭 🧹 🧺 🧻 🚿 🛁 🔑 🗝️ 🚪 🛋️ 🛏️ 🧸 🎁 🎈 🎉 🎊 ✉️ 📩 📦 📝 📁 📅 📌 📍 ✂️ 🔒 🔓 📚 📖 🔗"],
+  ["🕘", tr("Recent"), null],
+  ["😀", tr("Smileys"), "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👻 👽 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾"],
+  ["👋", tr("People and gestures"), "👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🧠 👀 👁️ 👅 👄 👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 👨‍💻 👩‍💻 👨‍🎓 👩‍🎓 👨‍🏫 👩‍🏫 🧑‍🚀 🕺 💃 👯 🧘 🏃 🚶"],
+  ["❤️", tr("Hearts and symbols"), "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 💢 💥 💫 💦 💨 🕳️ 💬 💭 💤 ✅ ☑️ ✔️ ❌ ❎ ➕ ➖ ❓ ❗ ‼️ ⁉️ ⚠️ 🚫 ⭐ 🌟 ✨ ⚡ 🔥 🎵 🎶 ➡️ ⬅️ ⬆️ ⬇️ 🔄 🆗 🆕 🆒 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪"],
+  ["🐶", tr("Animals and nature"), "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐢 🐍 🦖 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐅 🐆 🦓 🐘 🦒 🐪 🐄 🐎 🐖 🐑 🐐 🐕 🐈 🌵 🎄 🌲 🌳 🌴 🌱 🌿 🍀 🍁 🍂 🌷 🌹 🌺 🌸 🌼 🌻 🌞 🌝 🌚 🌙 🌍 🪐 ⭐ ☀️ ⛅ 🌧️ ⛈️ ❄️ ☃️ 🌈 🌊"],
+  ["🍕", tr("Food"), "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥒 🌶️ 🌽 🥕 🥔 🥐 🍞 🥖 🧀 🥚 🍳 🥞 🥓 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍰 🎂 🧁 🍩 🍪 🍫 🍬 🍭 🍯 🥛 ☕ 🍵 🧃 🥤 🍺 🍻 🥂 🍷 🍸 🍹 🧉"],
+  ["⚽", tr("Activities"), "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏒 🏑 🏏 ⛳ 🏹 🎣 🥊 🥋 🎽 🛹 ⛸️ 🎿 🏂 🏋️ 🤸 ⛹️ 🤺 🏊 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🎗️ 🎫 🎟️ 🎪 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻 🎲 ♟️ 🎯 🎳 🎮 🕹️ 🧩"],
+  ["🚗", tr("Travel"), "🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚜 🛵 🏍️ 🚲 🛴 🚨 🚔 🚍 🚘 🚖 ✈️ 🛫 🛬 🚀 🛸 🚁 ⛵ 🚤 🛳️ 🚢 ⚓ 🚧 ⛽ 🚦 🗺️ 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🏕️ 🏠 🏡 🏢 🏬 🏥 🏦 🏨 🏫 🕌 ⛪ 🌃 🌆 🌇 🌉"],
+  ["💡", tr("Objects"), "⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 ⏰ ⏳ 🔋 🔌 💡 🔦 🕯️ 💸 💵 💰 💳 💎 ⚖️ 🔧 🔨 🛠️ ⚙️ 🧲 🔫 💣 🔪 🛡️ 🔮 🧿 💊 💉 🧬 🔬 🔭 🧹 🧺 🧻 🚿 🛁 🔑 🗝️ 🚪 🛋️ 🛏️ 🧸 🎁 🎈 🎉 🎊 ✉️ 📩 📦 📝 📁 📅 📌 📍 ✂️ 🔒 🔓 📚 📖 🔗"],
 ];
 
 const RECENT_KEY = "pulse-recent-emoji";
@@ -34,10 +35,10 @@ function build() {
   const grid = h("div", { class: "emoji-grid" });
   const tabs = h("div", { class: "emoji-tabs", role: "tablist" });
   const modes = h("div", { class: "picker-modes", role: "tablist" },
-    [["emoji", "Эмодзи"], ["stickers", "Стикеры"], ["gifs", "GIF"]].map(([m, label]) =>
+    [["emoji", tr("Emoji")], ["stickers", tr("Stickers")], ["gifs", "GIF"]].map(([m, label]) =>
       h("button", { type: "button", role: "tab", dataset: { mode: m }, onclick: () => setMode(m) }, label)));
   const stickers = h("div", { class: "sticker-grid", hidden: true });
-  const gifInput = h("input", { type: "search", class: "gif-search", placeholder: "Поиск GIF", "aria-label": "Поиск GIF", autocomplete: "off" });
+  const gifInput = h("input", { type: "search", class: "gif-search", placeholder: tr("Search GIFs"), "aria-label": tr("Search GIFs"), autocomplete: "off" });
   const gifGrid = h("div", { class: "gif-grid" });
   const gifs = h("div", { class: "gif-pane", hidden: true }, gifInput, gifGrid);
   stickers.addEventListener("click", (e) => {
@@ -53,7 +54,7 @@ function build() {
     type: "button", title, "aria-label": title, dataset: { i },
     onclick: () => grid.querySelector(`[data-cat="${i}"]`)?.scrollIntoView({ block: "start" }),
   }, icon)));
-  picker = h("div", { class: "emoji-picker", role: "dialog", "aria-label": "Эмодзи", hidden: true }, modes, tabs, grid, stickers, gifs);
+  picker = h("div", { class: "emoji-picker", role: "dialog", "aria-label": tr("Emoji"), hidden: true }, modes, tabs, grid, stickers, gifs);
   grid.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-e]");
     if (!b) return;
@@ -98,8 +99,8 @@ async function loadStickers() {
   }
   if (grid.childElementCount) return;
   grid.replaceChildren(...stickerPacks.flatMap((pack) => [
-    h("div", { class: "emoji-cat" }, pack.title),
-    ...pack.stickers.map((st) => h("button", { type: "button", dataset: { sticker: st.name }, title: st.label, "aria-label": `Стикер «${st.label}»` },
+    h("div", { class: "emoji-cat" }, tr(pack.title)),
+    ...pack.stickers.map((st) => h("button", { type: "button", dataset: { sticker: st.name }, title: tr(st.label), "aria-label": tr("Sticker “{name}”", { name: tr(st.label) }) },
       h("img", { src: stickerUrl(st.name), alt: "", loading: "lazy", width: 72, height: 72 }))),
   ]));
 }
@@ -112,9 +113,9 @@ async function loadGifs(q) {
     if (seq !== gifSeq) return;
     grid.replaceChildren(...(results.length ? results.map((g) => h("button", { type: "button", dataset: { gif: JSON.stringify(g) }, title: g.title },
       h("img", { src: g.preview, alt: g.title, loading: "lazy", width: g.width, height: g.height, referrerpolicy: "no-referrer" })))
-      : [h("p", { class: "muted gif-note" }, "Ничего не нашли")]));
+      : [h("p", { class: "muted gif-note" }, tr("Nothing found"))]));
   } catch (e) {
-    if (seq === gifSeq) grid.replaceChildren(h("p", { class: "muted gif-note" }, e.message || "GIF недоступны"));
+    if (seq === gifSeq) grid.replaceChildren(h("p", { class: "muted gif-note" }, e.message || tr("GIFs are unavailable")));
   }
 }
 

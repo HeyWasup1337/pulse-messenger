@@ -1,9 +1,10 @@
 {% extends "chat/_auth.html" %}
-{% block title %}Нет соединения · Pulse{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "No connection · Pulse" %}{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
-{% block heading %}Нет соединения{% endblock %}
-{% block sub %}Проверьте интернет. Страница обновится сама, когда связь появится.{% endblock %}
+{% block heading %}{% translate "No connection" %}{% endblock %}
+{% block sub %}{% translate "Check your internet. The page will reload by itself once you’re back online." %}{% endblock %}
 {% block card %}
-<button class="btn btn-primary btn-block" onclick="location.reload()">Попробовать снова</button>
+<button class="btn btn-primary btn-block" onclick="location.reload()">{% translate "Try again" %}</button>
 <script>addEventListener("online", () => location.reload());</script>
 {% endblock %}

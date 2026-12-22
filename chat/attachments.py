@@ -7,6 +7,7 @@ import uuid
 
 from django.conf import settings
 from django.core.files.base import ContentFile
+from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from . import services
@@ -57,10 +58,10 @@ def _image_info(upload):
 
 def upload_message(user, conversation_id, upload, data):
     if upload is None:
-        raise services.ChatError("no_file", "Файл не выбран")
+        raise services.ChatError("no_file", _("No file selected"))
     if upload.size > settings.CHAT_UPLOAD_MAX_BYTES:
         mb = settings.CHAT_UPLOAD_MAX_BYTES // (1024 * 1024)
-        raise services.ChatError("too_big", f"Файл больше {mb} МБ")
+        raise services.ChatError("too_big", _("The file is larger than %(mb)s MB") % {"mb": mb})
     client_id = uuid.UUID(str(data.get("client_id")))
     name = _clean_name(upload.name)
     mime = (upload.content_type or mimetypes.guess_type(name)[0] or "application/octet-stream").split(";")[0].lower()
@@ -75,7 +76,7 @@ def upload_message(user, conversation_id, upload, data):
         name, mime = "encrypted.bin", "application/octet-stream"
     elif data.get("kind") == "voice":
         if not mime.startswith("audio/"):
-            raise services.ChatError("bad_voice", "Это не аудио")
+            raise services.ChatError("bad_voice", _("This isn’t an audio file"))
         kind = Message.VOICE
         duration = max(0.0, min(float(data.get("duration") or 0), 60 * 30))
         waveform = _parse_waveform(data.get("waveform"))

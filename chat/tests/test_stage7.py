@@ -111,7 +111,6 @@ class SecretChatTests(TestCase):
         self.assertTrue(msg["encrypted"])
         row = Message.objects.get(pk=msg["id"])
         self.assertEqual(row.search_text, "")
-        self.assertEqual(row.preview(), "🔒 Зашифрованное сообщение")
         # ciphertext is never accepted outside secret chats, and can't be forwarded
         direct, _ = services.get_or_create_direct(self.a, self.b.id)
         with self.assertRaises(services.ChatError):

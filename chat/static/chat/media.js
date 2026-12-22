@@ -1,4 +1,5 @@
 // Voice recording/playback and the photo viewer.
+import { tr } from "./i18n.js";
 import { h, svg, ICON, fmtDuration } from "./util.js";
 
 export const WAVE_BARS = 40;
@@ -97,7 +98,7 @@ function paint() {
 function setIcon(node, playing) {
   const btn = node.querySelector(".vplay");
   btn.replaceChildren(svg(playing ? ICON.pause : ICON.play));
-  btn.setAttribute("aria-label", playing ? "Пауза" : "Слушать");
+  btn.setAttribute("aria-label", playing ? tr("Pause") : tr("Play"));
   node.classList.toggle("playing", playing);
 }
 
@@ -133,7 +134,7 @@ export function voiceNode(att, mine) {
   const bars = (att.waveform?.length ? att.waveform : Array(WAVE_BARS).fill(4))
     .map((v) => h("i", { style: `height:${Math.max(12, (v / 31) * 100)}%` }));
   const node = h("div", { class: "voice", dataset: { url: att.url, dur: att.duration || 0 } },
-    h("button", { class: "vplay", type: "button", "aria-label": "Слушать" }, svg(ICON.play)),
+    h("button", { class: "vplay", type: "button", "aria-label": tr("Play") }, svg(ICON.play)),
     h("div", { class: "vbody" },
       h("div", { class: "vwave" },
         h("div", { class: "vbars" }, bars),
@@ -147,11 +148,11 @@ export function voiceNode(att, mine) {
 let viewer = null;
 export function openViewer({ src, full, name }) {
   if (!viewer) {
-    viewer = h("div", { class: "viewer", role: "dialog", "aria-modal": "true", "aria-label": "Просмотр фото" },
+    viewer = h("div", { class: "viewer", role: "dialog", "aria-modal": "true", "aria-label": tr("Photo viewer") },
       h("div", { class: "viewer-bar" },
         h("span", { class: "viewer-name" }),
-        h("a", { class: "icon-btn", download: "", "aria-label": "Скачать" }, svg(ICON.download)),
-        h("button", { class: "icon-btn", type: "button", "aria-label": "Закрыть", onclick: closeViewer }, svg(ICON.close))),
+        h("a", { class: "icon-btn", download: "", "aria-label": tr("Download") }, svg(ICON.download)),
+        h("button", { class: "icon-btn", type: "button", "aria-label": tr("Close"), onclick: closeViewer }, svg(ICON.close))),
       h("img", { alt: "" }));
     viewer.addEventListener("click", (e) => { if (e.target === viewer || e.target.tagName === "IMG") closeViewer(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !viewer.hidden) closeViewer(); });

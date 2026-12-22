@@ -133,6 +133,8 @@ textarea.text-input { resize: vertical; }
 .auth-intro p { margin: 0; font-size: 17px; }
 .auth-card { position: relative; width: min(100% - 64px, 400px); margin-left: 32px; padding: 28px 26px; background: var(--in); border-radius: 6px 24px 24px 24px; }
 .auth-card::before { content: ""; position: absolute; right: 100%; top: 0; width: 32px; height: 20px; background: inherit; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.auth-intro .auth-lang { margin-top: 28px; font-size: 15px; }
+.auth-lang a { color: inherit; }
 .auth-switch { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
 @media (max-width: 760px) {
   .auth { grid-template-columns: 1fr; align-content: center; gap: 24px; padding: 28px 16px; }
@@ -518,7 +520,7 @@ textarea.text-input { resize: vertical; }
 .avatar-edit.busy::after { content: ""; position: absolute; inset: 32px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear infinite; }
 .avatar-edit-badge { position: absolute; right: -4px; bottom: -4px; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); border: 3px solid var(--panel); }
 .avatar-edit-badge svg { width: 17px; height: 17px; }
-.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--panel-2); }
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--panel-2); }
 .segmented button { border: 0; min-height: 38px; padding: 6px; border-radius: 9px; background: none; font-size: 14px; font-weight: 500; }
 .segmented button.on { background: var(--ink); color: var(--on-ink); }
 .row-setting { display: flex; align-items: center; gap: 14px; padding: 8px 0; cursor: pointer; }

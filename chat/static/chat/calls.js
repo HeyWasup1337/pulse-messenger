@@ -5,6 +5,7 @@
 // ICE candidates go through call.signal, relayed by the server only between the two tabs.
 // Both sides create one audio and one video transceiver up front, so turning the camera on,
 // switching cameras or sharing the screen is a replaceTrack() with no renegotiation.
+import { tr } from "./i18n.js";
 import { h, svg, ICON, paintAvatar } from "./util.js";
 
 const ICE = (() => { try { return JSON.parse(document.getElementById("ice-servers")?.textContent || "[]"); } catch { return []; } })();
@@ -20,23 +21,23 @@ export function initCalls({ socket, toast, getMe }) {
   const ava = h("span", { class: "avatar xl" });
   const name = h("strong", { class: "call-name" });
   const status = h("span", { class: "call-status" });
-  const peerMuted = h("span", { class: "call-peer-muted", hidden: true }, svg(ICON.micOff), "Микрофон выключен");
+  const peerMuted = h("span", { class: "call-peer-muted", hidden: true }, svg(ICON.micOff), tr("Microphone off"));
   const btn = (icon, label, cls, onclick) =>
     h("button", { type: "button", class: `call-btn ${cls || ""}`, "aria-label": label, title: label, onclick },
       svg(ICON[icon]), h("small", {}, label));
   const b = {
-    accept: btn("phone", "Ответить", "accept", () => answer(false)),
-    acceptVideo: btn("video", "С видео", "accept", () => answer(true)),
-    decline: btn("hangup", "Отклонить", "hang", () => hangup()),
-    mic: btn("mic", "Микрофон", "", () => toggleMic()),
-    cam: btn("video", "Камера", "", () => toggleCam()),
-    flip: btn("flip", "Сменить камеру", "", () => flipCam()),
-    screen: btn("screen", "Экран", "", () => toggleScreen()),
-    hang: btn("hangup", "Завершить", "hang", () => hangup()),
+    accept: btn("phone", tr("Answer"), "accept", () => answer(false)),
+    acceptVideo: btn("video", tr("With video"), "accept", () => answer(true)),
+    decline: btn("hangup", tr("Decline"), "hang", () => hangup()),
+    mic: btn("mic", tr("Microphone"), "", () => toggleMic()),
+    cam: btn("video", tr("Camera"), "", () => toggleCam()),
+    flip: btn("flip", tr("Switch camera"), "", () => flipCam()),
+    screen: btn("screen", tr("Screen"), "", () => toggleScreen()),
+    hang: btn("hangup", tr("End call"), "hang", () => hangup()),
   };
-  const minBtn = h("button", { type: "button", class: "icon-btn call-min", "aria-label": "Свернуть", title: "Свернуть", onclick: () => minimize(true) }, svg(ICON.minimize));
+  const minBtn = h("button", { type: "button", class: "icon-btn call-min", "aria-label": tr("Minimise"), title: tr("Minimise"), onclick: () => minimize(true) }, svg(ICON.minimize));
   const controls = h("div", { class: "call-controls" });
-  const root = h("div", { class: "call", id: "call", hidden: true, role: "dialog", "aria-label": "Звонок", popover: "manual" },
+  const root = h("div", { class: "call", id: "call", hidden: true, role: "dialog", "aria-label": tr("Call"), popover: "manual" },
     remoteVideo,
     h("div", { class: "call-top" }, minBtn),
     h("div", { class: "call-peer" }, ava, name, status, peerMuted),
@@ -73,8 +74,8 @@ export function initCalls({ socket, toast, getMe }) {
     pill.querySelector(".call-pill-name").textContent = peer.name;
     const ph = call.phase;
     status.textContent = {
-      outgoing: "Вызов…", incoming: call.info.video ? "Входящий видеозвонок" : "Входящий звонок",
-      connecting: "Соединение…", reconnecting: "Переподключение…", active: fmt(call),
+      outgoing: tr("Calling…"), incoming: call.info.video ? tr("Incoming video call") : tr("Incoming call"),
+      connecting: tr("Connecting…"), reconnecting: tr("Reconnecting…"), active: fmt(call),
     }[ph] || "";
     controls.replaceChildren(...(ph === "incoming"
       ? [b.decline, b.accept, call.info.video && b.acceptVideo].filter(Boolean)
@@ -132,13 +133,13 @@ export function initCalls({ socket, toast, getMe }) {
   // ------------------------------------------------------------------ media
   async function getMedia(video) {
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error(window.isSecureContext ? "Браузер не поддерживает звонки" : "Звонки работают только через https или localhost");
+      throw new Error(window.isSecureContext ? tr("This browser doesn’t support calls") : tr("Calls need https or localhost"));
     }
     try {
       return await navigator.mediaDevices.getUserMedia({ audio: AUDIO, video: video ? { ...VIDEO, facingMode: "user" } : false });
     } catch (e) {
       if (video && e.name !== "NotAllowedError") return getMedia(false); // no camera: fall back to voice
-      throw new Error(e.name === "NotAllowedError" ? "Разрешите доступ к микрофону и камере в настройках браузера" : "Микрофон недоступен");
+      throw new Error(e.name === "NotAllowedError" ? tr("Allow microphone and camera access in your browser settings") : tr("The microphone is unavailable"));
     }
   }
 
@@ -232,8 +233,8 @@ export function initCalls({ socket, toast, getMe }) {
 
   // ------------------------------------------------------------------ actions
   async function start(conversationId, video) {
-    if (call) { toast("Вы уже в звонке"); return; }
-    if (!socket.send({ type: "ping", t: Date.now() })) { toast("Нет соединения"); return; }
+    if (call) { toast(tr("You’re already on a call")); return; }
+    if (!socket.send({ type: "ping", t: Date.now() })) { toast(tr("No connection")); return; }
     call = blank({ id: null, conversation: conversationId, video, caller: getMe()?.id }, "caller", "starting");
     let local;
     try { local = await getMedia(video); } catch (e) { call = null; toast(e.message); return; }
@@ -264,7 +265,7 @@ export function initCalls({ socket, toast, getMe }) {
     if (!call) { local.getTracks().forEach((t) => t.stop()); return; }
     setLocal(local);
     call.pc = newPeer();
-    if (!socket.send({ type: "call.accept", id: call.info.id })) { toast("Нет соединения"); cleanup(); return; }
+    if (!socket.send({ type: "call.accept", id: call.info.id })) { toast(tr("No connection")); cleanup(); return; }
     render();
   }
 
@@ -306,7 +307,7 @@ export function initCalls({ socket, toast, getMe }) {
         await call.videoSender?.replaceTrack(track);
         call.cam = true;
         localVideo.srcObject = call.local;
-      } catch { toast("Камера недоступна"); return; }
+      } catch { toast(tr("The camera is unavailable")); return; }
     }
     sendState(); render();
   }
@@ -322,7 +323,7 @@ export function initCalls({ socket, toast, getMe }) {
       call.local.addTrack(track);
       await call.videoSender?.replaceTrack(track);
       localVideo.srcObject = call.local;
-    } catch { call.facing = call.facing === "user" ? "environment" : "user"; toast("Не удалось переключить камеру"); }
+    } catch { call.facing = call.facing === "user" ? "environment" : "user"; toast(tr("Couldn’t switch the camera")); }
     render();
   }
 
@@ -371,7 +372,7 @@ export function initCalls({ socket, toast, getMe }) {
   }
 
   const ENDED = {
-    busy: "Абонент занят", declined: "Звонок отклонён", missed: "Нет ответа", cancelled: "Звонок отменён",
+    busy: tr("They’re on another call"), declined: tr("Call declined"), missed: tr("No answer"), cancelled: tr("Call cancelled"),
   };
 
   // ------------------------------------------------------------------ server events
@@ -417,7 +418,7 @@ export function initCalls({ socket, toast, getMe }) {
 
   // The socket dropped: the server has ended our call, so end it here too.
   function onReconnect() {
-    if (call && call.phase !== "starting") { cleanup(); toast("Звонок прерван: пропала связь"); }
+    if (call && call.phase !== "starting") { cleanup(); toast(tr("Call ended: the connection was lost")); }
   }
 
   addEventListener("beforeunload", () => { if (call?.info.id) socket.send({ type: "call.end", id: call.info.id }); });

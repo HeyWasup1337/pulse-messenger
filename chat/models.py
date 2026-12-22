@@ -86,10 +86,6 @@ class Message(models.Model):
     STICKER = "sticker"
     KINDS = [(TEXT, "Text"), (IMAGE, "Image"), (FILE, "File"), (VOICE, "Voice"), (SYSTEM, "System"), (CALL, "Call"),
              (STICKER, "Sticker")]
-    CALL_LABELS = {
-        "ended": "Звонок", "missed": "Пропущенный звонок", "declined": "Отклонённый звонок",
-        "cancelled": "Отменённый звонок", "busy": "Пропущенный звонок",
-    }
 
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="messages")
@@ -109,6 +105,8 @@ class Message(models.Model):
     search_text = models.TextField(blank=True, default="", editable=False)
     # Call log entry: {"video": bool, "status": ended|missed|declined|cancelled|busy, "duration": seconds}
     call = models.JSONField(null=True, blank=True)
+    # What a system line reports, e.g. {"code": "members_added", "by": "Mark", "names": "Lia"}: see services.EVENTS
+    event = models.JSONField(null=True, blank=True)
     # End-to-end encrypted body ("e1.<iv>.<ciphertext>"): the server can't read or search it.
     encrypted = models.BooleanField(default=False)
     expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
@@ -124,24 +122,6 @@ class Message(models.Model):
         # Keyset pagination and unread counts both walk (conversation, id).
         indexes = [models.Index(fields=["conversation", "id"])]
 
-    def preview(self, limit=90):
-        if self.deleted:
-            return "Сообщение удалено"
-        if self.encrypted:
-            return "🔒 Зашифрованное сообщение"
-        if self.kind == self.CALL and self.call:
-            label = self.CALL_LABELS.get(self.call.get("status"), "Звонок")
-            if self.call.get("video"):
-                label = label.replace("звонок", "видеозвонок").replace("Звонок", "Видеозвонок")
-            d = self.call.get("duration") or 0
-            return f"{label}, {d // 60}:{d % 60:02d}" if d else label
-        if self.kind == self.STICKER:
-            return "Стикер"
-        label = {self.IMAGE: "Фото", self.FILE: "Файл", self.VOICE: "Голосовое сообщение"}.get(self.kind)
-        if label and not self.body:
-            return label
-        return self.body[:limit]
-
     def attachment_or_none(self):
         try:
             return self.attachment
@@ -152,7 +132,9 @@ class Message(models.Model):
         reply = None
         if self.reply_to_id:
             r = self.reply_to
-            reply = {"id": r.id, "sender": r.sender_id, "body": r.body if r.encrypted and not r.deleted else r.preview(),
+            # Facts only: the client words "Photo", "Missed call" and so on in the reader's language.
+            body = "" if r.deleted else r.body if r.encrypted else r.body[:90]
+            reply = {"id": r.id, "sender": r.sender_id, "kind": r.kind, "body": body, "call": r.call,
                      "deleted": r.deleted, "encrypted": r.encrypted}
         return {
             "id": self.id,
@@ -169,6 +151,7 @@ class Message(models.Model):
             "reactions": {} if self.deleted else self.reactions,
             "forwarded_from": self.forwarded_from,
             "call": self.call,
+            "event": self.event,
             "encrypted": self.encrypted,
             "expires_at": self.expires_at.isoformat() if self.expires_at else None,
             "attachment": None if self.deleted else (a.to_dict() if (a := self.attachment_or_none()) else None),
@@ -263,6 +246,7 @@ class PushSubscription(models.Model):
     endpoint = models.URLField(max_length=1000, unique=True)
     p256dh = models.CharField(max_length=200)
     auth = models.CharField(max_length=100)
+    language = models.CharField(max_length=10, default="en")  # the interface language on that device
     created_at = models.DateTimeField(auto_now_add=True)
 
     def info(self):

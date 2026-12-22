@@ -11,9 +11,10 @@ import uuid
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.conf import settings
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
-from . import calls, push, services
+from . import calls, language, push, services
 from .models import Message
 from .realtime import abroadcast, user_group
 
@@ -25,6 +26,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4401)
             return
         self.user = user
+        self.language = language.from_scope(self.scope)
         self.group = user_group(user.id)
         self._members_cache = {}
         self._bucket = []  # send timestamps for rate limiting
@@ -72,7 +74,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             await self.send_json({"type": "error", "code": "unknown_type"})
             return
         try:
-            await handler(content)
+            with translation.override(self.language):  # for error messages
+                await handler(content)
         except services.ChatError as e:
             await self.send_json(
                 {"type": "error", "code": e.code, "message": str(e), "client_id": content.get("client_id")}
@@ -87,7 +90,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         conv_id = int(content["conversation"])
         client_id = uuid.UUID(str(content["client_id"]))
         if not self._allow_send():
-            raise services.ChatError("rate_limited", "Слишком быстро, подождите секунду")
+            raise services.ChatError("rate_limited", _("Too fast, wait a second"))
         reply_to = content.get("reply_to")
         message, members, created = await database_sync_to_async(services.send_message)(
             self.user.id, conv_id, content.get("body", ""), client_id, reply_to=int(reply_to) if reply_to else None,

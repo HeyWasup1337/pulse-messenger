@@ -1,7 +1,8 @@
 {% extends "chat/_auth.html" %}
-{% block description %}Создайте аккаунт Pulse за минуту: бесплатный мессенджер с группами, каналами, звонками и секретными чатами.{% endblock %}
-{% block title %}Регистрация в мессенджере Pulse{% endblock %}
-{% block heading %}Создайте аккаунт{% endblock %}
-{% block sub %}Это займёт полминуты{% endblock %}
-{% block submit %}Создать аккаунт{% endblock %}
-{% block switch %}Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>{% endblock %}
+{% load i18n %}
+{% block description %}{% translate "Create a Pulse account in a minute: a free messenger with groups, channels, calls and secret chats." %}{% endblock %}
+{% block title %}{% translate "Sign up for Pulse" %}{% endblock %}
+{% block heading %}{% translate "Create your account" %}{% endblock %}
+{% block sub %}{% translate "It takes half a minute" %}{% endblock %}
+{% block submit %}{% translate "Create account" %}{% endblock %}
+{% block switch %}{% translate "Already have an account?" %} <a href="{% url 'login' %}">{% translate "Log in" %}</a>{% endblock %}

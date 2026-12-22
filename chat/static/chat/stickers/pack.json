@@ -1,86 +1,86 @@
 {
  "id": "pip",
- "title": "Пип",
+ "title": "Pip",
  "stickers": [
   {
    "name": "hi",
-   "label": "Привет"
+   "label": "Hi"
   },
   {
    "name": "love",
-   "label": "Люблю"
+   "label": "Love"
   },
   {
    "name": "lol",
-   "label": "Ха-ха"
+   "label": "Haha"
   },
   {
    "name": "wow",
-   "label": "Ого"
+   "label": "Wow"
   },
   {
    "name": "cool",
-   "label": "Круто"
+   "label": "Cool"
   },
   {
    "name": "sad",
-   "label": "Грустно"
+   "label": "Sad"
   },
   {
    "name": "angry",
-   "label": "Злюсь"
+   "label": "Angry"
   },
   {
    "name": "sleepy",
-   "label": "Сплю"
+   "label": "Sleepy"
   },
   {
    "name": "thinking",
-   "label": "Хм"
+   "label": "Hmm"
   },
   {
    "name": "wink",
-   "label": "Подмигнул"
+   "label": "Wink"
   },
   {
    "name": "party",
-   "label": "Ура"
+   "label": "Hooray"
   },
   {
    "name": "like",
-   "label": "Класс"
+   "label": "Nice"
   },
   {
    "name": "coffee",
-   "label": "Кофе"
+   "label": "Coffee"
   },
   {
    "name": "fire",
-   "label": "Огонь"
+   "label": "Fire"
   },
   {
    "name": "kiss",
-   "label": "Чмок"
+   "label": "Kiss"
   },
   {
    "name": "gift",
-   "label": "Подарок"
+   "label": "Gift"
   },
   {
    "name": "rocket",
-   "label": "Поехали"
+   "label": "Let’s go"
   },
   {
    "name": "ok",
-   "label": "Окей"
+   "label": "Okay"
   },
   {
    "name": "shock",
-   "label": "Шок"
+   "label": "Shock"
   },
   {
    "name": "star",
-   "label": "Восторг"
+   "label": "Amazed"
   }
  ]
 }

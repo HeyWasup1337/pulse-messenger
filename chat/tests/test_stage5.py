@@ -53,9 +53,9 @@ class Stage5Tests(TestCase):
         self.assertTrue(page["has_more"] and page["has_newer"])
 
     def test_pin_and_unpin(self):
-        m = self.send(self.b, self.ab, "адрес: ул. Ленина 1")
+        m = self.send(self.b, self.ab, "адрес: дом 1")
         conv = post(self.client, f"/api/conversations/{self.ab.id}/pin", {"message_id": m["id"]}).json()
-        self.assertEqual(conv["pinned_message"]["body"], "адрес: ул. Ленина 1")
+        self.assertEqual(conv["pinned_message"]["body"], "адрес: дом 1")
         conv = post(self.client, f"/api/conversations/{self.ab.id}/pin", {"message_id": None}).json()
         self.assertIsNone(conv["pinned_message"])
         self.assertEqual(Message.objects.filter(kind="system").count(), 2)

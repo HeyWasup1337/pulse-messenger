@@ -24,8 +24,8 @@ def app_for(user):
     return app
 
 
-async def connect(user):
-    comm = WebsocketCommunicator(app_for(user), "/ws/")
+async def connect(user, url="/ws/"):
+    comm = WebsocketCommunicator(app_for(user), url)
     connected, _ = await comm.connect()
     assert connected
     hello = await comm.receive_json_from()

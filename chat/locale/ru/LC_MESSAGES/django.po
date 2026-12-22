@@ -1,0 +1,625 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Pulse\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "No file selected"
+msgstr "Файл не выбран"
+
+#, python-format
+msgid "The file is larger than %(mb)s MB"
+msgstr "Файл больше %(mb)s МБ"
+
+msgid "This isn’t an audio file"
+msgstr "Это не аудио"
+
+msgid "Chat not found"
+msgstr "Чат не найден"
+
+msgid "Calls work in one-to-one chats"
+msgstr "Звонки доступны в личных чатах"
+
+msgid "There is no one to call"
+msgstr "Некому звонить"
+
+msgid "You’re already on a call"
+msgstr "Вы уже в звонке"
+
+msgid "The call has already ended"
+msgstr "Звонок уже завершён"
+
+msgid "The call was answered on another device"
+msgstr "Звонок принят на другом устройстве"
+
+msgid "Too fast, wait a second"
+msgstr "Слишком быстро, подождите секунду"
+
+msgid "GIF search isn’t set up on this server (TENOR_API_KEY)"
+msgstr "Поиск GIF не настроен на сервере (TENOR_API_KEY)"
+
+msgid "GIFs are unavailable right now"
+msgstr "GIF сейчас недоступны"
+
+msgid "Invalid GIF"
+msgstr "Некорректный GIF"
+
+msgid "The GIF is too large"
+msgstr "GIF слишком большой"
+
+msgid "GIF search isn’t set up on this server"
+msgstr "Поиск GIF не настроен на сервере"
+
+msgid "GIF not found"
+msgstr "GIF не найден"
+
+msgid "Enter a name"
+msgstr "Введите имя"
+
+msgid "The name is longer than 60 characters"
+msgstr "Имя длиннее 60 символов"
+
+msgid "Choose a photo"
+msgstr "Выберите фото"
+
+msgid "The photo is larger than 10 MB"
+msgstr "Фото больше 10 МБ"
+
+msgid "This doesn’t look like a photo"
+msgstr "Это не похоже на фото"
+
+msgid "Invalid subscription"
+msgstr "Некорректная подписка"
+
+msgid "📹 Incoming video call"
+msgstr "📹 Входящий видеозвонок"
+
+msgid "📞 Incoming call"
+msgstr "📞 Входящий звонок"
+
+msgid "Sticker"
+msgstr "Стикер"
+
+msgid "🔒 New message"
+msgstr "🔒 Новое сообщение"
+
+msgid "📞 Call declined"
+msgstr "📞 Звонок отклонён"
+
+msgid "📹 Missed video call"
+msgstr "📹 Пропущенный видеозвонок"
+
+msgid "📞 Missed call"
+msgstr "📞 Пропущенный звонок"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "🎤 Voice message"
+msgstr "🎤 Голосовое сообщение"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "You can’t message yourself"
+msgstr "Нельзя написать самому себе"
+
+msgid "User not found"
+msgstr "Пользователь не найден"
+
+msgid "Chat"
+msgstr "Чат"
+
+msgid "The message is empty"
+msgstr "Пустое сообщение"
+
+#, python-format
+msgid "The message is longer than %(n)s characters"
+msgstr "Сообщение длиннее %(n)s символов"
+
+msgid "Only admins can post in a channel"
+msgstr "Публиковать в канале могут только администраторы"
+
+msgid "Everything in a secret chat has to be encrypted"
+msgstr "В секретном чате всё отправляется только в зашифрованном виде"
+
+msgid "Unknown sticker"
+msgstr "Неизвестный стикер"
+
+msgid "Invalid encrypted message"
+msgstr "Некорректное зашифрованное сообщение"
+
+msgid "You can only change your own messages"
+msgstr "Можно менять только свои сообщения"
+
+msgid "Stickers can’t be edited"
+msgstr "Стикер нельзя изменить"
+
+msgid "The message has already been deleted"
+msgstr "Сообщение уже удалено"
+
+msgid "Enter a group name"
+msgstr "Введите название группы"
+
+msgid "The name is longer than 80 characters"
+msgstr "Название длиннее 80 символов"
+
+msgid "Add at least one member"
+msgstr "Добавьте хотя бы одного участника"
+
+#, python-format
+msgid "A group can have up to %(n)s members"
+msgstr "В группе не больше %(n)s участников"
+
+msgid "Group not found"
+msgstr "Группа не найдена"
+
+msgid "These people are already in the group"
+msgstr "Эти люди уже в группе"
+
+msgid "Only admins can change the channel"
+msgstr "Только администраторы могут менять канал"
+
+msgid "The name must be 1 to 80 characters long"
+msgstr "Название от 1 до 80 символов"
+
+msgid "Unsupported reaction"
+msgstr "Неподдерживаемая реакция"
+
+msgid "Message not found"
+msgstr "Сообщение не найдено"
+
+msgid "You can’t forward to a secret chat"
+msgstr "В секретный чат нельзя пересылать"
+
+msgid "Messages not found"
+msgstr "Сообщения не найдены"
+
+msgid "Link: 4–32 characters, Latin letters, digits and _, starting with a letter"
+msgstr "Ссылка: 4–32 символа, латиница, цифры и _, начинается с буквы"
+
+msgid "This link is already taken"
+msgstr "Эта ссылка уже занята"
+
+msgid "Channel not found"
+msgstr "Канал не найден"
+
+msgid "Only the owner can appoint admins"
+msgstr "Назначать администраторов может только владелец"
+
+msgid "Choose people"
+msgstr "Выберите людей"
+
+msgid "Invalid key"
+msgstr "Некорректный ключ"
+
+msgid "This key is already registered"
+msgstr "Ключ уже зарегистрирован"
+
+msgid "You can’t start a secret chat with yourself"
+msgstr "Нельзя начать секретный чат с самим собой"
+
+msgid "This device’s key wasn’t found, reload the page"
+msgstr "Ключ этого устройства не найден, обновите страницу"
+
+msgid "They haven’t opened Pulse since the update, so a secret chat isn’t possible yet"
+msgstr "Собеседник ещё не открывал Pulse после обновления: секретный чат пока недоступен"
+
+msgid "Invalid timer"
+msgstr "Недопустимый таймер"
+
+msgid "Pulse, home page"
+msgstr "Pulse, на главную"
+
+msgid "Chats"
+msgstr "Чаты"
+
+msgid "New group, channel or secret chat"
+msgstr "Создать: группа, канал, секретный чат"
+
+msgid "Create"
+msgstr "Создать"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Search people and chats"
+msgstr "Поиск людей и чатов"
+
+msgid "People"
+msgstr "Люди"
+
+msgid "Channels"
+msgstr "Каналы"
+
+msgid "Messages"
+msgstr "Сообщения"
+
+msgid "Archive"
+msgstr "Архив"
+
+msgid "No chats yet."
+msgstr "Пока нет чатов."
+
+msgid "Find someone by name in the search above."
+msgstr "Найдите собеседника по имени в поиске выше."
+
+msgid "Choose a chat"
+msgstr "Выберите чат"
+
+msgid "or find someone with the search"
+msgstr "или найдите человека через поиск"
+
+msgid "Back to chats"
+msgstr "Назад к чатам"
+
+msgid "Chat info"
+msgstr "Информация о чате"
+
+msgid "Call"
+msgstr "Позвонить"
+
+msgid "Video call"
+msgstr "Видеозвонок"
+
+msgid "Search in chat"
+msgstr "Поиск в чате"
+
+msgid "Search in this chat"
+msgstr "Поиск в этом чате"
+
+msgid "Previous"
+msgstr "Предыдущий"
+
+msgid "Next"
+msgstr "Следующий"
+
+msgid "Close search"
+msgstr "Закрыть поиск"
+
+msgid "Pinned message"
+msgstr "Закреплённое сообщение"
+
+msgid "Unpin"
+msgstr "Открепить"
+
+msgid "Down to new messages"
+msgstr "Вниз к новым сообщениям"
+
+msgid "Cancel"
+msgstr "Отменить"
+
+msgid "Attach a file"
+msgstr "Прикрепить файл"
+
+msgid "Photo or file"
+msgstr "Фото или файл"
+
+msgid "Message"
+msgstr "Сообщение"
+
+msgid "Emoji"
+msgstr "Эмодзи"
+
+msgid "Delete recording"
+msgstr "Удалить запись"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Record a voice message"
+msgstr "Записать голосовое"
+
+msgid "Voice message"
+msgstr "Голосовое сообщение"
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Drop to attach"
+msgstr "Отпустите, чтобы прикрепить"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid ""
+"Pulse is a fast real-time messenger: private chats, groups and channels, audio and video calls, and secret "
+"chats with end-to-end encryption."
+msgstr ""
+"Pulse — быстрый мессенджер в реальном времени: личные чаты, группы и каналы, аудио- и видеозвонки, секретные"
+" чаты со сквозным шифрованием."
+
+msgid "Pulse, a real-time messenger"
+msgstr "Pulse — мессенджер в реальном времени"
+
+msgid ""
+"Chats, groups, channels, calls and end-to-end encrypted secret chats. Runs in the browser and installs as an"
+" app."
+msgstr ""
+"Чаты, группы, каналы, звонки и секретные чаты со сквозным шифрованием. Работает в браузере и устанавливается"
+" как приложение."
+
+msgid "The Pulse messenger interface"
+msgstr "Интерфейс мессенджера Pulse"
+
+msgid "Pulse: a real-time messenger with chats, channels, calls and encryption"
+msgstr "Pulse: мессенджер в реальном времени с чатами, каналами, звонками и шифрованием"
+
+msgid "Requires a modern browser with WebSocket and WebRTC"
+msgstr "Требуется современный браузер с поддержкой WebSocket и WebRTC"
+
+msgid ""
+"Real-time messenger: private chats, groups and channels, audio and video calls, end-to-end encrypted secret "
+"chats, stickers, voice messages and push notifications."
+msgstr ""
+"Мессенджер в реальном времени: личные чаты, группы и каналы, аудио- и видеозвонки, секретные чаты со "
+"сквозным шифрованием, стикеры, голосовые сообщения и push-уведомления."
+
+msgid "Private chats and groups"
+msgstr "Личные чаты и группы"
+
+msgid "Audio and video calls"
+msgstr "Аудио- и видеозвонки"
+
+msgid "Secret chats with end-to-end encryption"
+msgstr "Секретные чаты со сквозным шифрованием"
+
+msgid "Disappearing messages"
+msgstr "Исчезающие сообщения"
+
+msgid "Voice messages"
+msgstr "Голосовые сообщения"
+
+msgid "Stickers and GIFs"
+msgstr "Стикеры и GIF"
+
+msgid "Push notifications"
+msgstr "Push-уведомления"
+
+msgid "Installs as an app (PWA)"
+msgstr "Установка как приложение (PWA)"
+
+msgid "Is Pulse free?"
+msgstr "Pulse бесплатный?"
+
+msgid "Yes. Signing up and every feature are free, and the source code is open on GitHub."
+msgstr "Да. Регистрация и все функции бесплатны, а исходный код открыт на GitHub."
+
+msgid "Do I need to install anything?"
+msgstr "Нужно ли что-то устанавливать?"
+
+msgid ""
+"No, Pulse runs in the browser. If you like, you can install it on your phone or computer as an app (PWA)."
+msgstr ""
+"Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение "
+"(PWA)."
+
+msgid "How do secret chats work?"
+msgstr "Как работают секретные чаты?"
+
+msgid ""
+"Messages are encrypted on your device (ECDH P-256 and AES-256-GCM). The server stores only ciphertext and "
+"can’t read the conversation."
+msgstr ""
+"Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может "
+"прочитать переписку."
+
+msgid "Navigation"
+msgstr "Навигация"
+
+msgid "Features"
+msgstr "Возможности"
+
+msgid "Security"
+msgstr "Безопасность"
+
+msgid "Questions"
+msgstr "Вопросы"
+
+msgid "Log in"
+msgstr "Войти"
+
+msgid "A messenger where you can see time&nbsp;pass"
+msgstr "Мессенджер, в&nbsp;котором видно время"
+
+msgid ""
+"Your words sit to the right of the axis, everyone else’s to the left. The longer the silence, the longer the"
+" empty stretch between them."
+msgstr ""
+"Ваши слова стоят справа от оси, слова собеседников слева. Чем дольше молчали, тем длиннее пустой отрезок "
+"между ними."
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Free, runs in your browser"
+msgstr "Бесплатно, работает в браузере"
+
+msgid ""
+"A sample chat: morning messages, three hours of silence, a voice message at noon and someone typing right "
+"now"
+msgstr ""
+"Пример переписки: утренние сообщения, три часа тишины, голосовое в полдень и собеседник, который печатает "
+"прямо сейчас"
+
+msgid "The layout’s ready, want to look?"
+msgstr "Макет готов, посмотришь?"
+
+msgid "Yes, I’ll open it on the train"
+msgstr "Да, открою в поезде"
+
+msgid "3 h of silence"
+msgstr "тишина 3 ч"
+
+msgid "I like the second one. You can see the red circle from across the street"
+msgstr "Мне нравится второй вариант. Красный круг виден даже с другой стороны улицы"
+
+msgid "Let’s print it!"
+msgstr "Печатаем!"
+
+msgid "typing"
+msgstr "печатает"
+
+msgid "Red means right now"
+msgstr "Красное происходит сейчас"
+
+msgid ""
+"Everything else in Pulse is printed in ink, so one glance at the screen tells you where you’re needed this "
+"minute."
+msgstr ""
+"Всё остальное в Pulse напечатано чернилами. Поэтому один взгляд на экран отвечает, где вас ждут прямо в эту "
+"минуту."
+
+msgid "someone is online"
+msgstr "собеседник в сети"
+
+msgid "someone is typing"
+msgstr "кто-то печатает"
+
+msgid "there’s something unread"
+msgstr "есть непрочитанное"
+
+msgid "a voice message is recording"
+msgstr "идёт запись голосового"
+
+msgid "you’re getting a call"
+msgstr "вам звонят"
+
+msgid "Groups where you can tell who answered, and&nbsp;when"
+msgstr "Группа, где не теряется, кто и&nbsp;когда ответил"
+
+msgid "The Pulse window: a chat list and a group with messages on both sides of the time axis"
+msgstr "Окно Pulse: список чатов и группа, где сообщения стоят по обе стороны оси времени"
+
+msgid "Groups and channels"
+msgstr "Группы и каналы"
+
+msgid "Groups have roles. Channels have admins, a public link and subscribers."
+msgstr "В группах есть роли, у каналов администраторы, публичная ссылка и подписчики."
+
+msgid "Voice, photos and files"
+msgstr "Голосовые, фото и файлы"
+
+msgid ""
+"Voice messages look like a chart recorder’s trace, photos open at once, and files can be up to 25&nbsp;MB."
+msgstr "Голосовое видно как запись самописца, фото открываются сразу, файлы до 25&nbsp;МБ."
+
+msgid "Replies, edits, reactions"
+msgstr "Ответы, правка, реакции"
+
+msgid "Pin what matters, forward to several chats at once and find any message."
+msgstr "Можно закрепить важное, переслать в несколько чатов и найти любое сообщение."
+
+msgid "As an app"
+msgstr "Как приложение"
+
+msgid "Installs on phones and computers, sends notifications and opens offline."
+msgstr "Ставится на телефон и компьютер, присылает уведомления и открывается без сети."
+
+msgid "The server can’t read a secret&nbsp;chat"
+msgstr "Секретный чат сервер прочитать не&nbsp;может"
+
+msgid "On your screen"
+msgstr "На вашем экране"
+
+msgid "The key is under the third pot from the left"
+msgstr "Ключ под третьим горшком слева"
+
+msgid "On the server"
+msgstr "На сервере"
+
+msgid ""
+"Keys are made on your device and never leave it. Text, photos, files and voice are encrypted before they’re "
+"sent, with ECDH P-256 and AES-256-GCM."
+msgstr ""
+"Ключи создаются на устройстве и не покидают его. Текст, фото, файлы и голосовые шифруются до отправки: ECDH "
+"P-256 и AES-256-GCM."
+
+msgid ""
+"Compare the key’s emoji fingerprint and set a timer: messages disappear after anything from 30 seconds to a "
+"week."
+msgstr ""
+"Сверьте отпечаток ключа по эмодзи и поставьте таймер: сообщения исчезнут через срок от 30 секунд до недели."
+
+msgid "You won’t miss a&nbsp;call"
+msgstr "Звонок не&nbsp;пропустите"
+
+msgid ""
+"The whole screen turns red until you answer. Audio and video go directly between the two of you, with screen"
+" sharing and camera switching."
+msgstr ""
+"Экран целиком становится красным, пока не ответите. Аудио и видео идут напрямую между вами, с демонстрацией "
+"экрана и сменой камеры."
+
+msgid "Common questions"
+msgstr "Частые вопросы"
+
+#, python-format
+msgid ""
+"Yes. Signing up and every feature are free, and the source code is open on <a href=\"%(github_url)s\" "
+"rel=\"noopener\">GitHub</a>."
+msgstr ""
+"Да. Регистрация и все функции бесплатны, а исходный код открыт на <a href=\"%(github_url)s\" "
+"rel=\"noopener\">GitHub</a>."
+
+msgid "The next message is yours"
+msgstr "Следующее сообщение ваше"
+
+msgid "Code on GitHub"
+msgstr "Код на GitHub"
+
+msgid "Sign up"
+msgstr "Зарегистрироваться"
+
+msgid "Log in to Pulse."
+msgstr "Вход в мессенджер Pulse."
+
+msgid "Log in · Pulse"
+msgstr "Вход · Pulse"
+
+msgid "Welcome back"
+msgstr "С&nbsp;возвращением"
+
+msgid "Log in to pick up where you left off"
+msgstr "Войдите, чтобы продолжить переписку"
+
+msgid "No account yet?"
+msgstr "Нет аккаунта?"
+
+msgid "No connection · Pulse"
+msgstr "Нет соединения · Pulse"
+
+msgid "No connection"
+msgstr "Нет соединения"
+
+msgid "Check your internet. The page will reload by itself once you’re back online."
+msgstr "Проверьте интернет. Страница обновится сама, когда связь появится."
+
+msgid "Try again"
+msgstr "Попробовать снова"
+
+msgid "Create a Pulse account in a minute: a free messenger with groups, channels, calls and secret chats."
+msgstr ""
+"Создайте аккаунт Pulse за минуту: бесплатный мессенджер с группами, каналами, звонками и секретными чатами."
+
+msgid "Sign up for Pulse"
+msgstr "Регистрация в мессенджере Pulse"
+
+msgid "Create your account"
+msgstr "Создайте аккаунт"
+
+msgid "It takes half a minute"
+msgstr "Это займёт полминуты"
+
+msgid "Already have an account?"
+msgstr "Уже есть аккаунт?"
+
+msgid "Name (what others will see)"
+msgstr "Имя (как вас увидят другие)"
+
+msgid "Real-time messenger"
+msgstr "Быстрый мессенджер"

@@ -1,5 +1,7 @@
 // Self-healing WebSocket: exponential backoff with jitter, heartbeat, reconnect on network/visibility changes.
 
+import { LANG, tr } from "./i18n.js";
+
 export function createSocket({ onOpen, onEvent, onStatus }) {
   const s = {
     ws: null, attempt: 0, timer: null, pingTimer: null, lastSeen: 0,
@@ -8,7 +10,7 @@ export function createSocket({ onOpen, onEvent, onStatus }) {
       clearTimeout(this.timer);
       if (this.ws && this.ws.readyState <= 1) return;
       const proto = location.protocol === "https:" ? "wss" : "ws";
-      const ws = new WebSocket(`${proto}://${location.host}/ws/`);
+      const ws = new WebSocket(`${proto}://${location.host}/ws/?lang=${LANG}`);
       this.ws = ws;
       ws.onopen = () => {
         this.attempt = 0;
@@ -35,7 +37,7 @@ export function createSocket({ onOpen, onEvent, onStatus }) {
     scheduleReconnect() {
       const delay = Math.min(10000, 500 * 2 ** this.attempt) * (0.7 + Math.random() * 0.6);
       this.attempt++;
-      onStatus(navigator.onLine === false ? "Нет интернета…" : "Переподключение…");
+      onStatus(navigator.onLine === false ? tr("You’re offline…") : tr("Reconnecting…"));
       this.timer = setTimeout(() => this.connect(), delay);
     },
 

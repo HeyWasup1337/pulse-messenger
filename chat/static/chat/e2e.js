@@ -6,6 +6,7 @@
 //   shared = ECDH(my private, peer public) -> HKDF-SHA-256(salt, "pulse/conv/<id>") -> AES-256-GCM key
 // Every message gets a fresh 96-bit IV, and the conversation id is bound in as associated data,
 // so a ciphertext can't be replayed into another chat. Wire format: "e1.<iv b64url>.<ciphertext b64url>".
+import { tr } from "./i18n.js";
 import { api } from "./util.js";
 
 const DB = "pulse-e2e", STORE = "keys";
@@ -79,7 +80,7 @@ function convKey(conv, meId) {
 
 export async function encrypt(conv, meId, text) {
   const key = await convKey(conv, meId);
-  if (!key) throw new Error("Этот секретный чат открыт на другом устройстве");
+  if (!key) throw new Error(tr("This secret chat is open on another device"));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(String(conv.id)) }, key, enc.encode(text));
   return `e1.${b64u(iv)}.${b64u(ct)}`;
@@ -89,7 +90,7 @@ export async function encrypt(conv, meId, text) {
 // a fresh IV; the IV travels inside the (also encrypted) message body, never in the clear.
 export async function encryptBytes(conv, meId, buffer) {
   const key = await convKey(conv, meId);
-  if (!key) throw new Error("Этот секретный чат открыт на другом устройстве");
+  if (!key) throw new Error(tr("This secret chat is open on another device"));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(`${conv.id}:file`) }, key, buffer);
   return { iv: b64u(iv), data };
@@ -97,7 +98,7 @@ export async function encryptBytes(conv, meId, buffer) {
 
 export async function decryptBytes(conv, meId, iv, buffer) {
   const key = await convKey(conv, meId);
-  if (!key) throw new Error("Нет ключа на этом устройстве");
+  if (!key) throw new Error(tr("This device doesn’t have the key"));
   return subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv), additionalData: enc.encode(`${conv.id}:file`) }, key, buffer);
 }
 

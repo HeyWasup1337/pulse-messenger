@@ -12,6 +12,7 @@ import uuid
 
 from django.conf import settings
 from django.core.cache import cache
+from django.utils.translation import gettext as _
 
 from . import services
 from .models import Conversation, Message, user_card
@@ -52,14 +53,14 @@ def public(call):
 def start(caller, caller_channel, conversation_id, video):
     conv = Conversation.objects.filter(pk=conversation_id, memberships__user=caller).first()
     if conv is None:
-        raise services.ChatError("not_found", "Чат не найден")
+        raise services.ChatError("not_found", _("Chat not found"))
     if conv.kind not in Conversation.ONE_TO_ONE:
-        raise services.ChatError("unsupported", "Звонки доступны в личных чатах")
+        raise services.ChatError("unsupported", _("Calls work in one-to-one chats"))
     callee_id = next((uid for uid in services.member_ids(conv.id) if uid != caller.id), None)
     if callee_id is None:
-        raise services.ChatError("unsupported", "Некому звонить")
+        raise services.ChatError("unsupported", _("There is no one to call"))
     if current_for(caller.id):
-        raise services.ChatError("busy_self", "Вы уже в звонке")
+        raise services.ChatError("busy_self", _("You’re already on a call"))
 
     from django.contrib.auth import get_user_model
     callee = get_user_model().objects.select_related("profile").get(pk=callee_id)
@@ -71,7 +72,7 @@ def start(caller, caller_channel, conversation_id, video):
         "created_at": time.time(), "started_at": None,
     }
     if not cache.add(_user_key(caller.id), call["id"], TTL):
-        raise services.ChatError("busy_self", "Вы уже в звонке")
+        raise services.ChatError("busy_self", _("You’re already on a call"))
     if not cache.add(_user_key(callee_id), call["id"], TTL) and current_for(callee_id) is not None:
         cache.delete(_user_key(caller.id))
         call["state"] = "busy"
@@ -84,10 +85,10 @@ def start(caller, caller_channel, conversation_id, video):
 def accept(user_id, channel, call_id):
     call = get(call_id)
     if not call or call["callee"] != user_id or call["state"] != "ringing":
-        raise services.ChatError("call_gone", "Звонок уже завершён")
+        raise services.ChatError("call_gone", _("The call has already ended"))
     # Two tabs may answer at once: only the first one wins.
     if not cache.add(_key(call_id) + ":answered", channel, TTL):
-        raise services.ChatError("call_gone", "Звонок принят на другом устройстве")
+        raise services.ChatError("call_gone", _("The call was answered on another device"))
     call.update(state="active", callee_channel=channel, started_at=time.time())
     cache.set(_key(call_id), call, TTL)
     return call
@@ -136,7 +137,7 @@ def _log(call, status):
         msg.call = {"video": call["video"], "status": status, "duration": duration}
         msg.save(update_fields=["call"])
 
-    message, members, _ = services.send_message(
+    message, members, _created = services.send_message(
         call["caller"], call["conversation"], "", uuid.uuid4(), kind=Message.CALL, allow_empty=True, on_create=on_create,
     )
     return message, members

@@ -79,7 +79,7 @@ class GroupsEditsUploadsTests(TestCase):
         self.assertTrue(deleted["deleted"])
         self.assertEqual(deleted["body"], "")
         page = self.client.get(f"/api/conversations/{conv.id}/messages").json()["messages"]
-        self.assertEqual(page[1]["reply_to"]["body"], "Сообщение удалено")
+        self.assertEqual((page[1]["reply_to"]["deleted"], page[1]["reply_to"]["body"]), (True, ""))
 
     def image_file(self, size=(2000, 1000)):
         buf = io.BytesIO()

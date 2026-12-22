@@ -1,14 +1,16 @@
 {% extends "chat/base.html" %}
+{% load i18n %}
 {% block body_class %}auth-page graph-paper{% endblock %}
 {% block body %}
 <main class="auth">
   <div class="auth-intro">
-    <a class="brand brand-lg" href="/" aria-label="Pulse, на главную">
+    <a class="brand brand-lg" href="/" aria-label="{% translate "Pulse, home page" %}">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="7 5 18 22"><path class="stem" d="M14 5h4a7 7 0 0 1 0 14h-1v8h-3z"/><path class="beat" d="M12.6 15v10a5 5 0 0 1 0-10z"/></svg></span>
       <span>Pulse</span>
     </a>
     <h1>{% block heading %}{% endblock %}</h1>
     <p>{% block sub %}{% endblock %}</p>
+    {% if request.path != "/offline/" %}<p class="auth-lang">{% include "chat/_language.html" %}</p>{% endif %}
   </div>
   <div class="auth-card">
     {% block card %}

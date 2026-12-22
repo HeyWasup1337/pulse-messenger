@@ -105,7 +105,7 @@ html:has(.landing-page) { height: auto; scroll-behavior: smooth; }
 .l-footer span { margin-right: auto; font-weight: 700; }
 
 @media (max-width: 760px) {
-  .l-nav-links a:not(.btn) { display: none; }
+  .l-nav-links a:not(.btn, .lang-link) { display: none; }
   .l-lead, .l-cta { grid-column: 1 / -1; justify-self: start; padding: 0; background: var(--paper); position: relative; }
   .l-axis .l-lead { padding: 0; }
   .l-axis .l-cta { padding: 20px 0 16px; width: 100%; }
