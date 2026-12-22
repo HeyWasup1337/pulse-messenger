@@ -1,8 +1,9 @@
 {% extends "chat/_auth.html" %}
+{% load i18n %}
 {% block robots %}noindex, follow{% endblock %}
-{% block description %}Вход в мессенджер Pulse.{% endblock %}
-{% block title %}Вход · Pulse{% endblock %}
-{% block heading %}С&nbsp;возвращением{% endblock %}
-{% block sub %}Войдите, чтобы продолжить переписку{% endblock %}
-{% block submit %}Войти{% endblock %}
-{% block switch %}Нет аккаунта? <a href="{% url 'signup' %}">Зарегистрироваться</a>{% endblock %}
+{% block description %}{% translate "Log in to Pulse." %}{% endblock %}
+{% block title %}{% translate "Log in · Pulse" %}{% endblock %}
+{% block heading %}{% translate "Welcome back" %}{% endblock %}
+{% block sub %}{% translate "Log in to pick up where you left off" %}{% endblock %}
+{% block submit %}{% translate "Log in" %}{% endblock %}
+{% block switch %}{% translate "No account yet?" %} <a href="{% url 'signup' %}">{% translate "Sign up" %}</a>{% endblock %}

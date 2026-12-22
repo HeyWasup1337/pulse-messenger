@@ -112,7 +112,7 @@ class CallTests(TransactionTestCase):
         await until(cb, "call.incoming")
         self.assertEqual((await until(cb, "call.ended"))["status"], "missed")
         msg = await database_sync_to_async(lambda: Message.objects.get(kind="call"))()
-        self.assertEqual(msg.preview(), "Пропущенный звонок")
+        self.assertEqual((msg.call["status"], msg.call["video"]), ("missed", False))
         for c in (ca, cb):
             await c.disconnect()
 

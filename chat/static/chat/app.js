@@ -1,8 +1,9 @@
 // Pulse — client. No framework, no build step.
 // One WebSocket per tab; the DOM is patched incrementally (the message list is never fully re-rendered on new events).
+import { tr, trn, fill } from "./i18n.js";
 import {
   $, h, api, upload, uuid, tint, paintAvatar, avatar, fmtTime, sameDay, dayLabel, listTime,
-  fmtBytes, fmtDuration, fmtPause, plural, richText, svg, ICON, EMOJI_ONLY_RE, lastSeenText,
+  fmtBytes, fmtDuration, fmtPause, richText, svg, ICON, EMOJI_ONLY_RE, lastSeenText,
 } from "./util.js";
 import { QUICK_REACTIONS, openEmojiPicker, rememberEmoji, stickerUrl } from "./emoji.js";
 import { createSocket } from "./socket.js";
@@ -223,15 +224,15 @@ function stopTyping(convId, userId) {
   renderSidebarSoon();
   if (state.active === convId) renderHeader();
 }
-const firstName = (u) => (u?.name || "Кто-то").split(/\s+/)[0];
+const firstName = (u) => (u?.name || tr("Someone")).split(/\s+/)[0];
 function typingText(c) {
   const who = state.typing.get(c.id);
   if (!who?.size) return null;
-  if (c.kind !== "group") return "печатает";
+  if (c.kind !== "group") return tr("typing");
   const names = [...who.keys()].map((id) => firstName(state.users.get(id)));
-  if (names.length === 1) return `${names[0]} печатает`;
-  if (names.length === 2) return `${names[0]} и ${names[1]} печатают`;
-  return `${names.length} ${plural(names.length, "человек", "человека", "человек")} печатают`;
+  if (names.length === 1) return tr("{name} is typing", { name: names[0] });
+  if (names.length === 2) return tr("{a} and {b} are typing", { a: names[0], b: names[1] });
+  return trn(names.length, "{n} person is typing", "{n} people are typing");
 }
 
 function onRead({ conversation, user, message_id }) {
@@ -317,7 +318,7 @@ async function reveal(m, conv) {
     const t = c ? await e2e.decrypt(c, me, m.reply_to.body) : null;
     m.reply_to.decrypted = t !== null;
     const meta = parseFileMeta(t);
-    m.reply_to.body = meta ? meta.caption || FILE_LABEL[meta.file.kind] || "Файл" : t?.startsWith(STICKER_MARK) ? "Стикер" : t ?? "🔒 Сообщение";
+    m.reply_to.body = meta ? meta.caption || FILE_LABEL[meta.file.kind] || tr("File") : t?.startsWith(STICKER_MARK) ? tr("Sticker") : t ?? tr("🔒 Message");
   }
   if (m.encrypted && !m.deleted) {
     const t = c ? await e2e.decrypt(c, me, m.body) : null;
@@ -340,7 +341,7 @@ async function reveal(m, conv) {
 
 const FILE_MARK = "\u0001pulse-file:";
 const STICKER_MARK = "\u0001pulse-sticker:";
-const FILE_LABEL = { image: "📷 Фото", voice: "🎤 Голосовое сообщение", file: "📎 Файл" };
+const FILE_LABEL = { image: tr("📷 Photo"), voice: tr("🎤 Voice message"), file: tr("📎 File") };
 function parseFileMeta(text) {
   if (!text || !text.startsWith(FILE_MARK)) return null;
   try { return JSON.parse(text.slice(FILE_MARK.length)); } catch { return null; }
@@ -352,7 +353,7 @@ function secretBlobUrl(att, c) {
   if (!p) {
     p = (async () => {
       const res = await fetch(att.cipherUrl, { credentials: "same-origin" });
-      if (!res.ok) throw new Error("Файл недоступен");
+      if (!res.ok) throw new Error(tr("This file is unavailable"));
       const plain = await e2e.decryptBytes(c, (await meReady).id, att.iv, await res.arrayBuffer());
       return URL.createObjectURL(new Blob([plain], { type: att.mime || "application/octet-stream" }));
     })();
@@ -427,15 +428,42 @@ function sortedConvs() {
 
 function previewText(m) {
   if (!m) return "";
-  if (m.deleted || (m.expires_at && Date.parse(m.expires_at) <= Date.now())) return "Сообщение удалено";
-  if (m.encrypted && !m.decrypted) return "🔒 Зашифрованное сообщение";
+  if (m.deleted || (m.expires_at && Date.parse(m.expires_at) <= Date.now())) return tr("Message deleted");
+  if (m.encrypted && !m.decrypted) return tr("🔒 Encrypted message");
   const a = m.attachment || m.localAttachment;
   if (m.kind === "call") return (m.call?.video ? "📹 " : "📞 ") + callLabel(m);
-  if (m.kind === "sticker") return "Стикер";
-  const label = m.kind === "image" ? (a?.mime === "image/gif" || m.gif ? "GIF" : "📷 Фото") : m.kind === "voice" ? `🎤 Голосовое ${fmtDuration(a?.duration)}` :
-    m.kind === "file" ? `📎 ${a?.name || "Файл"}` : "";
+  if (m.kind === "sticker") return tr("Sticker");
+  if (m.kind === "system") return eventText(m);
+  const label = m.kind === "image" ? (a?.mime === "image/gif" || m.gif ? "GIF" : tr("📷 Photo")) : m.kind === "voice" ? tr("🎤 Voice") + (a ? ` ${fmtDuration(a.duration)}` : "") :
+    m.kind === "file" ? `📎 ${a?.name || tr("File")}` : "";
   const body = (m.body || "").replace(/\s+/g, " ");
   return label && body ? `${label.split(" ")[0]} ${body}` : label || body;
+}
+
+// One line for a quoted or pinned message, which arrives without its attachment.
+function snippet(m) {
+  if (m.text) return m.text; // our own reply that the server hasn't confirmed yet
+  return (m.encrypted && m.decrypted && !m.deleted ? m.body : previewText(m)) || tr("Attachment");
+}
+
+// Service lines ("Mark created the group"): the server sends what happened, the reader's language words it.
+const EVENTS = {
+  group_created: () => tr("{by} created the group “{title}”"),
+  group_renamed: () => tr("{by} renamed the group to “{title}”"),
+  channel_created: () => tr("Channel “{title}” created"),
+  channel_renamed: () => tr("{by} renamed the channel to “{title}”"),
+  members_added: () => tr("{by} added {names}"),
+  member_left: () => tr("{by} left the group"),
+  pinned: (e) => (e.text ? tr("{by} pinned “{text}”") : tr("{by} pinned a message")),
+  unpinned: () => tr("{by} unpinned a message"),
+  secret_created: () => tr("Secret chat created. Only these two devices can read it"),
+  ttl_on: () => tr("{by} turned on auto-delete: {period}"),
+  ttl_off: () => tr("{by} turned off auto-delete"),
+};
+function eventText(m) {
+  const e = m.event, wording = e && EVENTS[e.code];
+  if (!wording) return m.body; // written before events were structured
+  return fill(wording(e), { ...e, period: TTL_OPTIONS.find(([v]) => v === e.ttl)?.[1] });
 }
 
 const convNodes = new Map();
@@ -455,10 +483,10 @@ function convNode(id) {
 
 // The chat list is a timeline too: it is split by how long ago each chat was last alive.
 function sectionOf(c) {
-  if (c.pinned) return "Закреплённые";
+  if (c.pinned) return tr("Pinned");
   const at = new Date(c.last_message?.created_at || c.updated_at), now = new Date();
-  if (sameDay(at, now)) return "Сегодня";
-  return now - at < 7 * 24 * 3600 * 1000 ? "На неделе" : "Раньше";
+  if (sameDay(at, now)) return tr("Today");
+  return now - at < 7 * 24 * 3600 * 1000 ? tr("This week") : tr("Earlier");
 }
 const sectionNodes = new Map();
 function sectionNode(label) {
@@ -479,7 +507,7 @@ function renderSidebar() {
   // "Archive" row (or "Back" while the archive is open).
   el.archiveRow.hidden = !!filter || (!archived.length && !state.showArchive);
   el.archiveRow.classList.toggle("open", state.showArchive);
-  el.archiveRow.querySelector(".item-name").textContent = state.showArchive ? "← Назад к чатам" : "Архив";
+  el.archiveRow.querySelector(".item-name").textContent = state.showArchive ? tr("← Back to chats") : tr("Archive");
   setText(el.archivePreview, state.showArchive ? "" : archived.map((c) => c.title).join(", ").slice(0, 80));
   const archUnread = archived.reduce((n, c) => n + (c.unread || 0), 0);
   el.archiveUnread.hidden = state.showArchive || !archUnread;
@@ -512,9 +540,9 @@ function renderSidebar() {
       preview.classList.add("typing");
     } else {
       const m = c.last_message;
-      let text = "Нет сообщений";
+      let text = tr("No messages yet");
       if (m) {
-        const prefix = m.kind === "system" ? "" : m.sender === state.me?.id ? "Вы: " :
+        const prefix = m.kind === "system" ? "" : m.sender === state.me?.id ? tr("You: ") :
           c.kind === "group" ? `${firstName(state.users.get(m.sender))}: ` : "";
         text = prefix + previewText(m);
       }
@@ -559,9 +587,9 @@ function convMenu(li, x, y) {
   const c = state.convs.get(Number(li.dataset.id));
   if (!c) return;
   showMenu([
-    !c.archived && ["pin", c.pinned ? "Открепить" : "Закрепить", () => setPrefs(c, { pinned: !c.pinned })],
-    [c.muted ? "bell" : "mute", c.muted ? "Включить звук" : "Без звука", () => setPrefs(c, { muted: !c.muted })],
-    ["archive", c.archived ? "Вернуть из архива" : "В архив", () => setPrefs(c, { archived: !c.archived })],
+    !c.archived && ["pin", c.pinned ? tr("Unpin") : tr("Pin"), () => setPrefs(c, { pinned: !c.pinned })],
+    [c.muted ? "bell" : "mute", c.muted ? tr("Unmute") : tr("Mute"), () => setPrefs(c, { muted: !c.muted })],
+    ["archive", c.archived ? tr("Unarchive") : tr("Archive chat"), () => setPrefs(c, { archived: !c.archived })],
   ].filter(Boolean), x, y, li);
 }
 el.convs.addEventListener("contextmenu", (e) => {
@@ -614,7 +642,7 @@ function showChatResult(i) {
   const n = chatSearch.results.length;
   if (!n) return;
   chatSearch.index = (i + n) % n;
-  el.chatSearchCount.textContent = `${chatSearch.index + 1} из ${n}`;
+  el.chatSearchCount.textContent = tr("{i} of {n}", { i: chatSearch.index + 1, n });
   jumpTo(chatSearch.results[chatSearch.index].id);
 }
 el.callAudio.addEventListener("click", () => calls.start(state.active, false));
@@ -630,7 +658,7 @@ el.chatSearchInput.addEventListener("input", () => {
     const { messages } = await api(`/api/search?q=${encodeURIComponent(q)}&conversation=${state.active}`);
     if (seq !== chatSearch.seq) return;
     chatSearch.results = messages; // newest first
-    if (!messages.length) { el.chatSearchCount.textContent = "Ничего"; return; }
+    if (!messages.length) { el.chatSearchCount.textContent = tr("No results"); return; }
     showChatResult(0);
   }, 250);
 });
@@ -697,7 +725,7 @@ function highlight(text, q) {
 function renderFound(messages, q) {
   el.found.replaceChildren(...messages.map((m) => {
     const c = state.convs.get(m.conversation);
-    const who = m.sender === state.me?.id ? "Вы" : m.sender_info?.name || "";
+    const who = m.sender === state.me?.id ? tr("You") : m.sender_info?.name || "";
     return h("li", { class: "item", dataset: { conv: m.conversation, msg: m.id } },
       paintAvatar(h("span", { class: "avatar" }), c?.peer || { id: m.conversation, name: c?.title || who }, { group: c?.kind === "group" }),
       h("div", { class: "item-main" },
@@ -750,26 +778,26 @@ el.people.addEventListener("click", async (e) => {
 el.newGroup.addEventListener("click", () => {
   const r = el.newGroup.getBoundingClientRect();
   showMenu([
-    ["group", "Новая группа", openNewGroup],
-    ["megaphone", "Новый канал", openNewChannel],
-    ["lock", "Секретный чат", openNewSecret],
+    ["group", tr("New group"), openNewGroup],
+    ["megaphone", tr("New channel"), openNewChannel],
+    ["lock", tr("Secret chat"), openNewSecret],
   ], r.left, r.bottom + 6, null);
 });
 
 function openNewGroup() {
   let ids = [];
   let createBtn;
-  const title = h("input", { class: "text-input", placeholder: "Название группы", maxlength: 80, "aria-label": "Название группы" });
+  const title = h("input", { class: "text-input", placeholder: tr("Group name"), maxlength: 80, "aria-label": tr("Group name") });
   const updateBtn = () => { if (createBtn) createBtn.disabled = !title.value.trim() || !ids.length; };
   const picker = peoplePicker({ exclude: new Set([state.me.id]), onChange: (v) => { ids = v; updateBtn(); } });
   title.addEventListener("input", updateBtn);
   openModal({
-    title: "Новая группа",
-    body: h("div", { class: "stack" }, title, h("div", { class: "side-label" }, "Участники"), picker.node),
+    title: tr("New group"),
+    body: h("div", { class: "stack" }, title, h("div", { class: "side-label" }, tr("Members")), picker.node),
     actions: [
-      { label: "Отмена" },
+      { label: tr("Cancel") },
       {
-        label: "Создать", kind: "btn-primary", ref: (b) => { createBtn = b; updateBtn(); },
+        label: tr("Create"), kind: "btn-primary", ref: (b) => { createBtn = b; updateBtn(); },
         onClick: async () => {
           try {
             const conv = await api("/api/conversations/group", { method: "POST", body: { title: title.value, user_ids: ids } });
@@ -797,38 +825,38 @@ function memberRow(u, extra) {
   return h("li", { class: "item static" },
     avatar(u, { online: u.online }),
     h("div", { class: "item-main" },
-      h("div", { class: "item-name" }, u.id === state.me?.id ? `${u.name} (вы)` : u.name),
-      h("div", { class: `item-preview${u.online ? " on" : ""}` }, u.online ? "в сети" : "@" + u.username)),
+      h("div", { class: "item-name" }, u.id === state.me?.id ? tr("{name} (you)", { name: u.name }) : u.name),
+      h("div", { class: `item-preview${u.online ? " on" : ""}` }, u.online ? tr("online") : "@" + u.username)),
     extra || h("span"));
 }
 
 function openUserInfo(u, conv = null) {
   if (!u) return;
   const modal = openModal({
-    title: "Профиль",
+    title: tr("Profile"),
     body: h("div", { class: "profile-card" },
       avatar(u, { size: "xl", online: u.online }),
       h("h3", {}, u.name),
       h("p", { class: "muted" }, "@" + u.username),
-      h("p", { class: u.online ? "status on" : "status" }, u.online ? "в сети" : lastSeenText(u.last_seen)),
+      h("p", { class: u.online ? "status on" : "status" }, u.online ? tr("online") : lastSeenText(u.last_seen)),
       u.bio ? h("p", { class: "bio" }, u.bio) : "",
-      conv ? h("div", { class: "stack ttl-row" }, h("div", { class: "side-label" }, "Автоудаление сообщений"), ttlSelect(conv)) : "",
+      conv ? h("div", { class: "stack ttl-row" }, h("div", { class: "side-label" }, tr("Auto-delete messages")), ttlSelect(conv)) : "",
       u.id !== state.me?.id && e2e.supported ? h("button", { class: "btn btn-ghost", type: "button", onclick: () => { modal.close(); startSecret(u.id); } },
-        svg(ICON.lock), "Начать секретный чат") : ""),
+        svg(ICON.lock), tr("Start a secret chat")) : ""),
   });
 }
 
 function openGroupInfo(id) {
   const body = h("div", { class: "stack" });
   const rerender = (e) => { if (e.detail === id) render(); };
-  const modal = openModal({ title: "Группа", body, onClose: () => window.removeEventListener("pulse:conv", rerender) });
+  const modal = openModal({ title: tr("Group"), body, onClose: () => window.removeEventListener("pulse:conv", rerender) });
   window.addEventListener("pulse:conv", rerender);
 
   function render() {
     const c = state.convs.get(id);
     if (!c) { modal.close(); return; }
-    const title = h("input", { class: "text-input", value: c.title, maxlength: 80, "aria-label": "Название группы" });
-    const save = h("button", { class: "btn btn-primary", type: "button", hidden: true }, "Сохранить");
+    const title = h("input", { class: "text-input", value: c.title, maxlength: 80, "aria-label": tr("Group name") });
+    const save = h("button", { class: "btn btn-primary", type: "button", hidden: true }, tr("Save"));
     title.addEventListener("input", () => { save.hidden = !title.value.trim() || title.value.trim() === c.title; });
     save.addEventListener("click", async () => {
       try {
@@ -841,21 +869,21 @@ function openGroupInfo(id) {
       h("div", { class: "group-head" },
         paintAvatar(h("span", { class: "avatar xl" }), { id: c.id, name: c.title }, { group: true }),
         h("div", { class: "group-title" }, title, save)),
-      h("div", { class: "side-label" }, `${c.members.length} ${plural(c.members.length, "участник", "участника", "участников")}, ${online} в сети`),
+      h("div", { class: "side-label" }, `${trn(c.members.length, "{n} member", "{n} members")}, ${tr("{n} online", { n: online })}`),
       h("button", { class: "item action", type: "button", onclick: () => addMembers(c) },
         h("span", { class: "avatar ghost" }, svg(ICON.groupAdd)),
-        h("div", { class: "item-main" }, h("div", { class: "item-name" }, "Добавить участников")), h("span")),
-      h("ul", { class: "list" }, c.members.map((m) => memberRow(m, m.role === "owner" ? h("span", { class: "tag" }, "создатель") : null))),
-      h("div", { class: "side-label" }, "Автоудаление сообщений"), ttlSelect(c),
+        h("div", { class: "item-main" }, h("div", { class: "item-name" }, tr("Add members"))), h("span")),
+      h("ul", { class: "list" }, c.members.map((m) => memberRow(m, m.role === "owner" ? h("span", { class: "tag" }, tr("creator")) : null))),
+      h("div", { class: "side-label" }, tr("Auto-delete messages")), ttlSelect(c),
       h("button", {
         class: "btn btn-danger-ghost", type: "button",
         onclick: async () => {
-          const ok = await confirmModal({ title: "Выйти из группы?", text: `Вы больше не будете получать сообщения из «${c.title}».`, confirm: "Выйти", danger: true });
+          const ok = await confirmModal({ title: tr("Leave the group?"), text: tr("You’ll stop getting messages from “{title}”.", { title: c.title }), confirm: tr("Leave"), danger: true });
           if (!ok) return;
           try { await api(`/api/conversations/${id}/leave`, { method: "POST", body: {} }); modal.close(); removeConv(id); }
           catch (e) { toast(e.message); }
         },
-      }, svg(ICON.leave), "Выйти из группы"));
+      }, svg(ICON.leave), tr("Leave group")));
   }
   render();
 }
@@ -865,12 +893,12 @@ function addMembers(c) {
   let btn;
   const picker = peoplePicker({ exclude: new Set(c.members.map((m) => m.id)), onChange: (v) => { ids = v; if (btn) btn.disabled = !ids.length; } });
   openModal({
-    title: "Добавить участников",
+    title: tr("Add members"),
     body: picker.node,
     actions: [
-      { label: "Отмена" },
+      { label: tr("Cancel") },
       {
-        label: "Добавить", kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; },
+        label: tr("Add"), kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; },
         onClick: async () => {
           try {
             upsertConv(await api(`/api/conversations/${c.id}/members`, { method: "POST", body: { user_ids: ids } }));
@@ -968,9 +996,9 @@ function applyComposerMode(c) {
   el.composerNote.hidden = posting;
   if (!posting) {
     el.composerNote.replaceChildren(...(!usable
-      ? [svg(ICON.lock), "Этот секретный чат привязан к другому устройству. Здесь его сообщения не прочитать."]
+      ? [svg(ICON.lock), tr("This secret chat belongs to another device. Its messages can’t be read here.")]
       : [h("button", { class: "btn btn-ghost", type: "button", onclick: () => setPrefs(c, { muted: !c.muted }) },
-          svg(c.muted ? ICON.bell : ICON.mute), c.muted ? "Включить уведомления" : "Без звука")]));
+          svg(c.muted ? ICON.bell : ICON.mute), c.muted ? tr("Turn on notifications") : tr("Mute"))]));
   }
   updateSendButton();
 }
@@ -990,14 +1018,14 @@ function renderHeader() {
   } else if (c.kind === "channel") {
     s.className = "status";
     const n = c.subscribers || 0;
-    s.textContent = `${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`;
+    s.textContent = trn(n, "{n} subscriber", "{n} subscribers");
   } else if (group) {
     const online = c.members.filter((m) => m.online && m.id !== state.me?.id).length;
     s.className = "status";
-    s.textContent = `${c.members.length} ${plural(c.members.length, "участник", "участника", "участников")}` + (online ? `, ${online} в сети` : "");
+    s.textContent = trn(c.members.length, "{n} member", "{n} members") + (online ? `, ${tr("{n} online", { n: online })}` : "");
   } else {
     s.className = "status" + (c.peer?.online ? " on" : "");
-    s.textContent = c.peer?.online ? "в сети" : lastSeenText(c.peer?.last_seen);
+    s.textContent = c.peer?.online ? tr("online") : lastSeenText(c.peer?.last_seen);
   }
   // The end of the time axis: a live trace while someone types, a beating dot while someone is there.
   const someoneHere = c.kind !== "channel" && c.members.some((m) => m.online && m.id !== state.me?.id);
@@ -1005,14 +1033,14 @@ function renderHeader() {
   el.callAudio.hidden = el.callVideo.hidden = !(c.kind === "direct" || c.kind === "secret");
   if (c.ttl && !typing) {
     const label = TTL_OPTIONS.find(([v]) => v === c.ttl)?.[1] || "";
-    s.append(h("span", { class: "ttl-badge", title: "Автоудаление сообщений" }, svg(ICON.timer), label));
+    s.append(h("span", { class: "ttl-badge", title: tr("Auto-delete messages") }, svg(ICON.timer), label));
   }
   const pin = c.pinned_message;
   el.pinnedBar.hidden = !pin;
-  if (pin) setText(el.pinnedSnippet, pin.encrypted && !pin.decrypted ? "🔒 Зашифрованное сообщение" : pin.body || "Вложение");
+  if (pin) setText(el.pinnedSnippet, snippet(pin));
   applyComposerMode(c);
 }
-setInterval(() => { if (state.active) renderHeader(); }, 60000); // keeps "был(а) 5 минут назад" fresh
+setInterval(() => { if (state.active) renderHeader(); }, 60000); // keeps "last seen 5 minutes ago" fresh
 
 // ---------------------------------------------------------------- message list
 // Adds one message to history (deduplicating by id and client_id). Returns true if it was new.
@@ -1099,7 +1127,7 @@ function paintPause(node, prev, m) {
   const mins = prev && sameDay(ta, tb) ? Math.max(0, (tb - ta) / 60000) : 0;
   if (!mins || continues(prev, m)) { node.style.removeProperty("--pause"); delete node.dataset.pause; return; }
   node.style.setProperty("--pause", `${Math.round(Math.min(112, 14 * Math.log2(1 + mins / 5)))}px`);
-  if (mins >= 60) node.dataset.pause = `тишина ${fmtPause(mins)}`;
+  if (mins >= 60) node.dataset.pause = tr("{pause} of silence", { pause: fmtPause(mins) });
   else delete node.dataset.pause;
 }
 
@@ -1133,7 +1161,7 @@ function buildNodes(msgs, prevBefore, nextAfter = null) {
 function messageNode(m, c, prev, next) {
   const contPrev = continues(prev, m), contNext = continues(m, next);
   if (m.kind === "system") {
-    const node = h("div", { class: "sys", dataset: { cid: m.client_id } }, h("span", {}, m.body));
+    const node = h("div", { class: "sys", dataset: { cid: m.client_id } }, h("span", {}, eventText(m)));
     if (m.id) node.dataset.id = m.id;
     return node;
   }
@@ -1153,30 +1181,30 @@ function messageNode(m, c, prev, next) {
 
   const bubble = h("div", { class: "bubble" });
   if (group && !mine && !contPrev) {
-    bubble.append(h("div", { class: "sender", style: tint(m.sender) }, sender?.name || "Участник"));
+    bubble.append(h("div", { class: "sender", style: tint(m.sender) }, sender?.name || tr("Member")));
   }
   if (m.forwarded_from) {
-    bubble.append(h("div", { class: "fwd" }, svg(ICON.forward), "Переслано от ", h("b", {}, m.forwarded_from.name || "")));
+    bubble.append(h("div", { class: "fwd" }, svg(ICON.forward), tr("Forwarded from "), h("b", {}, m.forwarded_from.name || "")));
   }
   if (m.reply_to) {
     const r = m.reply_to;
-    const who = r.sender === state.me?.id ? "Вы" : state.users.get(r.sender)?.name || "Сообщение";
+    const who = r.sender === state.me?.id ? tr("You") : state.users.get(r.sender)?.name || tr("Message");
     bubble.append(h("button", { class: "quote", type: "button", dataset: { jump: r.id }, style: tint(r.sender) },
-      h("b", {}, who), h("span", { class: "q-text" }, r.deleted ? "Сообщение удалено" : r.body || "Вложение")));
+      h("b", {}, who), h("span", { class: "q-text" }, snippet(r))));
   }
   if (att) bubble.append(attachmentNode(m, att, mine));
   if (m.kind === "call" && !m.deleted) { bubble.append(callNode(m)); node.classList.add("call-msg"); }
   if (c?.kind === "channel") node.classList.add("post");
   if (m.kind === "sticker" && !m.deleted) {
     node.classList.add("sticker");
-    bubble.append(h("img", { class: "sticker-img", src: stickerUrl(m.body), alt: "Стикер", width: 160, height: 160, draggable: false }));
-  } else if (m.deleted) bubble.append(h("span", { class: "text" }, "Сообщение удалено"));
-  else if (m.encrypted && !m.decrypted) bubble.append(h("span", { class: "text e2e-fail" }, svg(ICON.lock), "Не удалось расшифровать на этом устройстве"));
+    bubble.append(h("img", { class: "sticker-img", src: stickerUrl(m.body), alt: tr("Sticker"), width: 160, height: 160, draggable: false }));
+  } else if (m.deleted) bubble.append(h("span", { class: "text" }, tr("Message deleted")));
+  else if (m.encrypted && !m.decrypted) bubble.append(h("span", { class: "text e2e-fail" }, svg(ICON.lock), tr("Can’t be decrypted on this device")));
   else if (m.body && m.kind !== "sticker") bubble.append(richText(h("span", { class: "text" }), m.body));
 
   const meta = h("span", { class: "meta" });
   if (m.expires_at && !m.deleted) meta.append(svg(ICON.timer, "ttl"));
-  if (m.edited_at && !m.deleted) meta.append(h("span", { class: "edited" }, "изм."));
+  if (m.edited_at && !m.deleted) meta.append(h("span", { class: "edited" }, tr("edited")));
   meta.append(h("time", { datetime: m.created_at }, fmtTime.format(new Date(m.created_at))));
   bubble.append(meta);
   const reactions = !m.deleted && reactionsNode(m);
@@ -1196,24 +1224,25 @@ function messageNode(m, c, prev, next) {
   return node;
 }
 
-// Call log entry, worded from the viewer's side: "Исходящий", "Пропущенный", ...
+// Call log entry, worded from the viewer's side.
 function callLabel(m) {
   const out = m.sender === state.me?.id, st = m.call?.status, v = m.call?.video;
-  const what = v ? "видеозвонок" : "звонок";
-  if (st === "ended") return `${out ? "Исходящий" : "Входящий"} ${what}`;
-  if (out) return st === "declined" ? `${cap(what)} отклонён` : st === "busy" ? "Абонент был занят" : st === "missed" ? `${cap(what)} без ответа` : `Отменённый ${what}`;
-  return st === "declined" ? `Отклонённый ${what}` : `Пропущенный ${what}`;
+  if (st === "ended") return out ? (v ? tr("Outgoing video call") : tr("Outgoing call")) : (v ? tr("Incoming video call") : tr("Incoming call"));
+  if (out && st === "busy") return tr("They were on another call");
+  if (out && st === "missed") return v ? tr("Unanswered video call") : tr("Unanswered call");
+  if (st === "declined") return v ? tr("Declined video call") : tr("Declined call");
+  if (out) return v ? tr("Cancelled video call") : tr("Cancelled call");
+  return v ? tr("Missed video call") : tr("Missed call");
 }
-const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
 function callNode(m) {
   const out = m.sender === state.me?.id, st = m.call?.status;
   const missed = !out && st !== "ended";
   const d = m.call?.duration || 0;
-  return h("button", { class: "call-log" + (missed ? " missed" : ""), type: "button", title: "Перезвонить", dataset: { callback: m.call?.video ? "video" : "audio" } },
+  return h("button", { class: "call-log" + (missed ? " missed" : ""), type: "button", title: tr("Call back"), dataset: { callback: m.call?.video ? "video" : "audio" } },
     h("span", { class: "call-log-icon" }, svg(ICON[m.call?.video ? "video" : out ? "callOut" : "callIn"])),
     h("span", { class: "call-log-text" }, h("b", {}, callLabel(m)),
-      h("small", {}, d ? fmtDuration(d) : st === "ended" ? "" : "Нажмите, чтобы перезвонить")));
+      h("small", {}, d ? fmtDuration(d) : st === "ended" ? "" : tr("Tap to call back"))));
 }
 
 function attachmentNode(m, att, mine) {
@@ -1222,7 +1251,7 @@ function attachmentNode(m, att, mine) {
     // Explicit size reserves space before the image loads, so the list never jumps.
     const scale = Math.min(1, 330 / w, 360 / ht);
     const img = h("img", {
-      src: att.preview_url || att.url, alt: att.name || "Фото", loading: "lazy", decoding: "async",
+      src: att.preview_url || att.url, alt: att.name || tr("Photo"), loading: "lazy", decoding: "async",
       width: Math.round(w * scale), height: Math.round(ht * scale),
     });
     img.addEventListener("load", () => img.classList.add("loaded"), { once: true });
@@ -1286,7 +1315,7 @@ async function jumpTo(id) {
       node = el.list.querySelector(`.msg[data-id="${id}"]`);
     } catch { /* falls through to the toast */ }
   }
-  if (!node) { toast("Сообщение не найдено"); return; }
+  if (!node) { toast(tr("Message not found")); return; }
   node.scrollIntoView({ block: "center", behavior: "instant" });
   node.classList.remove("flash");
   void node.offsetWidth; // restart the animation
@@ -1374,25 +1403,25 @@ function openMessageMenu(node, x, y) {
   const mine = m.sender === state.me?.id;
   const myReaction = Object.entries(m.reactions || {}).find(([, ids]) => ids.includes(state.me?.id))?.[0];
   const quick = h("div", { class: "quick-reactions" }, QUICK_REACTIONS.map((e) =>
-    h("button", { type: "button", class: e === myReaction ? "on" : "", "aria-label": `Реакция ${e}`, onclick: () => { closeMenu(); react(m, e); } }, e)),
-  h("button", { type: "button", class: "more", "aria-label": "Другие реакции", onclick: () => { closeMenu(); openEmojiPicker(node, (e) => react(m, e)); } }, "+"));
+    h("button", { type: "button", class: e === myReaction ? "on" : "", "aria-label": tr("React with {emoji}", { emoji: e }), onclick: () => { closeMenu(); react(m, e); } }, e)),
+  h("button", { type: "button", class: "more", "aria-label": tr("More reactions"), onclick: () => { closeMenu(); openEmojiPicker(node, (e) => react(m, e)); } }, "+"));
   const pinned = c?.pinned_message?.id === m.id;
   if (m.kind === "call") {
     showMenu([
-      ["phone", "Перезвонить", () => calls.start(state.active, false)],
-      ["video", "Видеозвонок", () => calls.start(state.active, true)],
+      ["phone", tr("Call back"), () => calls.start(state.active, false)],
+      ["video", tr("Video call"), () => calls.start(state.active, true)],
     ], x, y, node, quick);
     return;
   }
   const writer = canPost(c) && !(m.encrypted && !m.decrypted);
   showMenu([
-    writer && ["reply", "Ответить", () => setMode({ kind: "reply", msg: m })],
-    m.body && m.kind !== "sticker" && !(m.encrypted && !m.decrypted) && ["copy", "Копировать текст", () => navigator.clipboard?.writeText(m.body).then(() => toast("Скопировано"))],
-    !m.encrypted && ["forward", "Переслать", () => openForward([m])],
-    writer && ["pin", pinned ? "Открепить" : "Закрепить", () => pinMessage(pinned ? null : m.id)],
-    m.attachment && m.kind !== "voice" && ["download", "Скачать", () => downloadAttachment(m)],
-    mine && writer && m.kind !== "sticker" && ["edit", m.body ? "Изменить" : "Добавить подпись", () => setMode({ kind: "edit", msg: m })],
-    mine && writer && ["trash", "Удалить", () => deleteMessage(m), "danger"],
+    writer && ["reply", tr("Reply"), () => setMode({ kind: "reply", msg: m })],
+    m.body && m.kind !== "sticker" && !(m.encrypted && !m.decrypted) && ["copy", tr("Copy text"), () => navigator.clipboard?.writeText(m.body).then(() => toast(tr("Copied")))],
+    !m.encrypted && ["forward", tr("Forward"), () => openForward([m])],
+    writer && ["pin", pinned ? tr("Unpin") : tr("Pin"), () => pinMessage(pinned ? null : m.id)],
+    m.attachment && m.kind !== "voice" && ["download", tr("Download"), () => downloadAttachment(m)],
+    mine && writer && m.kind !== "sticker" && ["edit", m.body ? tr("Edit") : tr("Add a caption"), () => setMode({ kind: "edit", msg: m })],
+    mine && writer && ["trash", tr("Delete"), () => deleteMessage(m), "danger"],
   ].filter(Boolean), x, y, node, quick);
 }
 el.list.addEventListener("contextmenu", (e) => {
@@ -1415,7 +1444,7 @@ el.scroller.addEventListener("scroll", closeMenu, { passive: true });
 // ---------------------------------------------------------------- reactions
 function react(m, emoji) {
   rememberEmoji(emoji);
-  if (!socket.send({ type: "react", id: m.id, emoji })) toast("Нет соединения");
+  if (!socket.send({ type: "react", id: m.id, emoji })) toast(tr("No connection"));
 }
 
 function onReactions({ id, conversation, reactions }) {
@@ -1439,7 +1468,7 @@ function reactionsNode(m) {
   const entries = Object.entries(m.reactions || {}).filter(([, ids]) => ids.length);
   if (!entries.length) return null;
   return h("div", { class: "reactions" }, entries.map(([emoji, ids]) => {
-    const names = ids.map((id) => (id === state.me?.id ? "Вы" : state.users.get(id)?.name || "")).filter(Boolean).join(", ");
+    const names = ids.map((id) => (id === state.me?.id ? tr("You") : state.users.get(id)?.name || "")).filter(Boolean).join(", ");
     return h("button", {
       type: "button", class: `reaction${ids.includes(state.me?.id) ? " mine" : ""}`, title: names, dataset: { emoji },
     }, h("span", { class: "r-emoji" }, emoji), ids.length > 1 ? h("span", { class: "r-count" }, String(ids.length)) :
@@ -1472,7 +1501,7 @@ function openForward(msgs) {
   const chosen = new Set();
   let btn;
   const list = h("ul", { class: "list picker-results tall" });
-  const input = h("input", { type: "search", placeholder: "Кому переслать", autocomplete: "off" });
+  const input = h("input", { type: "search", placeholder: tr("Forward to"), autocomplete: "off" });
   function render() {
     const q = input.value.trim().toLowerCase();
     list.replaceChildren(...sortedConvs().filter((c) => !q || c.title.toLowerCase().includes(q)).map((c) =>
@@ -1486,16 +1515,16 @@ function openForward(msgs) {
   }
   input.addEventListener("input", render);
   openModal({
-    title: "Переслать",
+    title: tr("Forward"),
     body: h("div", { class: "picker" }, h("div", { class: "search in-modal" }, svg(ICON.search), input), list),
     actions: [
-      { label: "Отмена" },
+      { label: tr("Cancel") },
       {
-        label: "Отправить", kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; },
+        label: tr("Send"), kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; },
         onClick: async () => {
           try {
             await api("/api/forward", { method: "POST", body: { message_ids: msgs.map((m) => m.id), conversation_ids: [...chosen] } });
-            toast(chosen.size === 1 ? "Переслано" : `Переслано в ${chosen.size} ${plural(chosen.size, "чат", "чата", "чатов")}`);
+            toast(chosen.size === 1 ? tr("Forwarded") : trn(chosen.size, "Forwarded to {n} chat", "Forwarded to {n} chats"));
             if (chosen.size === 1) navigate([...chosen][0]);
           } catch (e) { toast(e.message); return false; }
         },
@@ -1507,8 +1536,8 @@ function openForward(msgs) {
 }
 
 async function deleteMessage(m) {
-  const ok = await confirmModal({ title: "Удалить сообщение?", text: "Оно удалится у всех участников чата.", confirm: "Удалить", danger: true });
-  if (ok && !socket.send({ type: "message.delete", id: m.id })) toast("Нет соединения");
+  const ok = await confirmModal({ title: tr("Delete this message?"), text: tr("It will disappear for everyone in the chat."), confirm: tr("Delete"), danger: true });
+  if (ok && !socket.send({ type: "message.delete", id: m.id })) toast(tr("No connection"));
 }
 
 // ---------------------------------------------------------------- infinite scroll upwards
@@ -1619,9 +1648,9 @@ function setMode(mode) {
     return;
   }
   const m = mode.msg;
-  const who = m.sender === state.me?.id ? "Вы" : state.users.get(m.sender)?.name || "";
+  const who = m.sender === state.me?.id ? tr("You") : state.users.get(m.sender)?.name || "";
   el.ctxIcon.replaceChildren(svg(mode.kind === "edit" ? ICON.edit : ICON.reply));
-  el.ctxTitle.textContent = mode.kind === "edit" ? "Редактирование" : `Ответ: ${who}`;
+  el.ctxTitle.textContent = mode.kind === "edit" ? tr("Editing") : tr("Reply: {name}", { name: who });
   el.ctxSnippet.textContent = previewText(m);
   el.ctxBar.hidden = false;
   if (mode.kind === "edit") {
@@ -1691,7 +1720,7 @@ el.composer.addEventListener("submit", async (e) => {
   if (state.mode?.kind === "edit") {
     const m = state.mode.msg;
     if (!body && !m.attachment) return;
-    if (body !== (m.body || "") && !(await sendEdit(m, body))) { toast("Нет соединения"); return; }
+    if (body !== (m.body || "") && !(await sendEdit(m, body))) { toast(tr("No connection")); return; }
     setMode(null);
     return;
   }
@@ -1722,7 +1751,7 @@ function makePending(conv, body, reply, extra = {}) {
   return {
     id: null, conversation: conv, sender: state.me?.id, kind: "text", body,
     client_id: uuid(), created_at: new Date().toISOString(),
-    reply_to: reply ? { id: reply.id, sender: reply.sender, body: previewText(reply), deleted: false } : null,
+    reply_to: reply ? { id: reply.id, sender: reply.sender, text: previewText(reply) } : null,
     ...extra,
   };
 }
@@ -1760,7 +1789,7 @@ function markFailed(p, message) {
     node.classList.add("failed");
     node.querySelector(".progress")?.remove();
     setTick(node, "error");
-    node.title = `${message || "Ошибка"}. Нажмите, чтобы повторить`;
+    node.title = tr("{error}. Tap to retry", { error: message || tr("Error") });
   }
   if (message) toast(message);
 }
@@ -1788,8 +1817,8 @@ const fileKind = (file) => (IMAGE_TYPES.includes(file.type) ? "image" : "file");
 function addToTray(files) {
   if (!state.active) return;
   for (const file of files) {
-    if (file.size > MAX_UPLOAD) { toast(`«${file.name}» больше 25 МБ`); continue; }
-    if (state.tray.length >= 10) { toast("Не больше 10 файлов за раз"); break; }
+    if (file.size > MAX_UPLOAD) { toast(tr("“{name}” is larger than 25 MB", { name: file.name })); continue; }
+    if (state.tray.length >= 10) { toast(tr("Up to 10 files at a time")); break; }
     const kind = fileKind(file);
     state.tray.push({ file, kind, url: kind === "image" ? URL.createObjectURL(file) : null });
   }
@@ -1803,7 +1832,7 @@ function renderTray() {
       t.kind === "image" ? h("img", { src: t.url, alt: "" }) :
         h("div", { class: "tray-file" }, svg(ICON.file), h("span", {}, t.file.name), h("small", {}, fmtBytes(t.file.size))),
       h("button", {
-        class: "tray-remove", type: "button", "aria-label": "Убрать",
+        class: "tray-remove", type: "button", "aria-label": tr("Remove"),
         onclick: () => { const [x] = state.tray.splice(i, 1); if (x.url) URL.revokeObjectURL(x.url); renderTray(); },
       }, svg(ICON.close)))));
   el.tray.hidden = !state.tray.length;
@@ -1908,7 +1937,7 @@ let recorder = null;
 el.mic.addEventListener("click", async () => {
   if (recorder) return;
   if (!canRecord()) {
-    toast(window.isSecureContext ? "Браузер не поддерживает запись звука" : "Голосовые работают только через https или localhost");
+    toast(window.isSecureContext ? tr("This browser can’t record audio") : tr("Voice messages need https or localhost"));
     return;
   }
   try {
@@ -1927,7 +1956,7 @@ el.mic.addEventListener("click", async () => {
     updateSendButton();
   } catch (e) {
     recorder = null;
-    toast(e.name === "NotAllowedError" ? "Разрешите доступ к микрофону в настройках браузера" : "Микрофон недоступен");
+    toast(e.name === "NotAllowedError" ? tr("Allow microphone access in your browser settings") : tr("The microphone is unavailable"));
   }
 });
 
@@ -1947,7 +1976,7 @@ async function finishRecording() {
   const conv = state.active;
   endRecordingUi();
   const { blob, mime, duration, waveform } = await r.stop();
-  if (duration < 0.6 || !blob.size) { toast("Слишком короткая запись"); return; }
+  if (duration < 0.6 || !blob.size) { toast(tr("The recording is too short")); return; }
   const ext = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
   const file = new File([blob], `voice.${ext}`, { type: mime });
   const reply = state.mode?.kind === "reply" ? state.mode.msg : null;
@@ -1967,7 +1996,7 @@ async function finishRecording() {
 
 
 // ---------------------------------------------------------------- channels
-const subs = (n) => `${n} ${plural(n, "подписчик", "подписчика", "подписчиков")}`;
+const subs = (n) => trn(n, "{n} subscriber", "{n} subscribers");
 const channelLink = (handle) => `${location.origin}/#/join/${handle}`;
 
 function renderChannels(channels) {
@@ -1977,7 +2006,7 @@ function renderChannels(channels) {
       h("div", { class: "item-main" },
         h("div", { class: "item-name channel" }, ch.title),
         h("div", { class: "item-preview" }, `@${ch.handle} · ${subs(ch.subscribers)}`)),
-      h("span", { class: "tag" }, ch.joined ? "вы подписаны" : ""))));
+      h("span", { class: "tag" }, ch.joined ? tr("subscribed") : ""))));
   el.channelsLabel.hidden = !channels.length;
   if (channels.length) el.searchResults.hidden = false;
 }
@@ -2003,25 +2032,25 @@ async function openJoin(handle) {
   try { ch = await api(`/api/channels/${encodeURIComponent(handle)}`); } catch (e) { toast(e.message); return; }
   if (ch.joined) { if (!state.convs.has(ch.id)) await refreshConv(ch.id); navigate(ch.id); return; }
   openModal({
-    title: "Канал",
+    title: tr("Channel"),
     body: h("div", { class: "profile-card" },
       paintAvatar(h("span", { class: "avatar xl" }), { id: ch.id, name: ch.title }),
       h("h3", {}, ch.title),
       h("p", { class: "muted" }, `@${ch.handle} · ${subs(ch.subscribers)}`),
       ch.description ? h("p", { class: "bio" }, ch.description) : ""),
     actions: [
-      { label: "Закрыть" },
-      { label: "Подписаться", kind: "btn-primary", onClick: async () => { try { await joinChannel(ch.handle); } catch (e) { toast(e.message); return false; } } },
+      { label: tr("Close") },
+      { label: tr("Subscribe"), kind: "btn-primary", onClick: async () => { try { await joinChannel(ch.handle); } catch (e) { toast(e.message); return false; } } },
     ],
   });
 }
 
 function openNewChannel() {
   let createBtn;
-  const title = h("input", { class: "text-input", placeholder: "Название канала", maxlength: 80, "aria-label": "Название канала" });
-  const handle = h("input", { class: "text-input", placeholder: "ссылка, например pulse_news", maxlength: 32, "aria-label": "Публичная ссылка", autocapitalize: "off", spellcheck: false });
-  const desc = h("textarea", { class: "text-input", placeholder: "Описание (необязательно)", maxlength: 255, rows: 2, "aria-label": "Описание" });
-  const hint = h("small", { class: "muted" }, "Латиница, цифры и _, от 4 символов. По ссылке на канал сможет подписаться кто угодно.");
+  const title = h("input", { class: "text-input", placeholder: tr("Channel name"), maxlength: 80, "aria-label": tr("Channel name") });
+  const handle = h("input", { class: "text-input", placeholder: tr("link, for example pulse_news"), maxlength: 32, "aria-label": tr("Public link"), autocapitalize: "off", spellcheck: false });
+  const desc = h("textarea", { class: "text-input", placeholder: tr("Description (optional)"), maxlength: 255, rows: 2, "aria-label": tr("Description") });
+  const hint = h("small", { class: "muted" }, tr("Latin letters, digits and _, at least 4 characters. Anyone with the link can subscribe."));
   const valid = () => title.value.trim() && /^[a-z][a-z0-9_]{3,31}$/.test(handle.value.trim().replace(/^@/, "").toLowerCase());
   const update = () => { if (createBtn) createBtn.disabled = !valid(); };
   title.addEventListener("input", () => {
@@ -2031,12 +2060,12 @@ function openNewChannel() {
   });
   handle.addEventListener("input", () => { handle.dataset.touched = "1"; update(); });
   openModal({
-    title: "Новый канал",
+    title: tr("New channel"),
     body: h("div", { class: "stack" }, title, h("label", { class: "handle-field" }, h("span", {}, "@"), handle), hint, desc),
     actions: [
-      { label: "Отмена" },
+      { label: tr("Cancel") },
       {
-        label: "Создать", kind: "btn-primary", ref: (b) => { createBtn = b; update(); },
+        label: tr("Create"), kind: "btn-primary", ref: (b) => { createBtn = b; update(); },
         onClick: async () => {
           try {
             const conv = await api("/api/conversations/channel", { method: "POST", body: { title: title.value, handle: handle.value, description: desc.value } });
@@ -2054,17 +2083,17 @@ function openNewChannel() {
 function openChannelInfo(id) {
   const body = h("div", { class: "stack" });
   const rerender = (e) => { if (e.detail === id) render(); };
-  const modal = openModal({ title: "Канал", body, onClose: () => window.removeEventListener("pulse:conv", rerender) });
+  const modal = openModal({ title: tr("Channel"), body, onClose: () => window.removeEventListener("pulse:conv", rerender) });
   window.addEventListener("pulse:conv", rerender);
 
   function render() {
     const c = state.convs.get(id);
     if (!c) { modal.close(); return; }
     const admin = canPost(c), owner = c.my_role === "owner";
-    const title = h("input", { class: "text-input", value: c.title, maxlength: 80, "aria-label": "Название канала", readOnly: !admin });
-    const desc = h("textarea", { class: "text-input", maxlength: 255, rows: 2, placeholder: admin ? "Описание" : "", "aria-label": "Описание", readOnly: !admin });
+    const title = h("input", { class: "text-input", value: c.title, maxlength: 80, "aria-label": tr("Channel name"), readOnly: !admin });
+    const desc = h("textarea", { class: "text-input", maxlength: 255, rows: 2, placeholder: admin ? tr("Description") : "", "aria-label": tr("Description"), readOnly: !admin });
     desc.value = c.description || "";
-    const save = h("button", { class: "btn btn-primary", type: "button", hidden: true }, "Сохранить");
+    const save = h("button", { class: "btn btn-primary", type: "button", hidden: true }, tr("Save"));
     const dirty = () => { save.hidden = !admin || !title.value.trim() || (title.value.trim() === c.title && desc.value.trim() === (c.description || "")); };
     title.addEventListener("input", dirty);
     desc.addEventListener("input", dirty);
@@ -2080,26 +2109,26 @@ function openChannelInfo(id) {
       h("div", { class: "group-head" }, paintAvatar(h("span", { class: "avatar xl" }), { id: c.id, name: c.title }),
         h("div", { class: "group-title" }, title, save)),
       desc,
-      h("button", { class: "item action", type: "button", onclick: () => navigator.clipboard?.writeText(channelLink(c.handle)).then(() => toast("Ссылка скопирована")) },
+      h("button", { class: "item action", type: "button", onclick: () => navigator.clipboard?.writeText(channelLink(c.handle)).then(() => toast(tr("Link copied"))) },
         h("span", { class: "avatar ghost" }, svg(ICON.link)),
-        h("div", { class: "item-main" }, h("div", { class: "item-name" }, "@" + c.handle), h("div", { class: "item-preview" }, "Скопировать ссылку-приглашение")), h("span")),
-      h("div", { class: "side-label" }, subs(c.subscribers || 0) + ", администраторы:"),
+        h("div", { class: "item-main" }, h("div", { class: "item-name" }, "@" + c.handle), h("div", { class: "item-preview" }, tr("Copy invite link"))), h("span")),
+      h("div", { class: "side-label" }, tr("{subscribers}, admins:", { subscribers: subs(c.subscribers || 0) })),
       owner ? h("button", { class: "item action", type: "button", onclick: () => addChannelAdmins(c) },
         h("span", { class: "avatar ghost" }, svg(ICON.groupAdd)),
-        h("div", { class: "item-main" }, h("div", { class: "item-name" }, "Добавить администратора")), h("span")) : "",
-      h("ul", { class: "list" }, admins.map((m) => memberRow(m, h("span", { class: "tag" }, m.role === "owner" ? "владелец" : "админ")))),
-      admin ? h("div", { class: "side-label" }, "Автоудаление постов") : "", admin ? ttlSelect(c) : "",
+        h("div", { class: "item-main" }, h("div", { class: "item-name" }, tr("Add an admin"))), h("span")) : "",
+      h("ul", { class: "list" }, admins.map((m) => memberRow(m, h("span", { class: "tag" }, m.role === "owner" ? tr("owner") : tr("admin"))))),
+      admin ? h("div", { class: "side-label" }, tr("Auto-delete posts")) : "", admin ? ttlSelect(c) : "",
       h("button", { class: "btn btn-ghost", type: "button", onclick: () => setPrefs(c, { muted: !c.muted }).then(render) },
-        svg(c.muted ? ICON.bell : ICON.mute), c.muted ? "Включить уведомления" : "Без звука"),
+        svg(c.muted ? ICON.bell : ICON.mute), c.muted ? tr("Turn on notifications") : tr("Mute")),
       h("button", {
         class: "btn btn-danger-ghost", type: "button",
         onclick: async () => {
-          const ok = await confirmModal({ title: owner ? "Покинуть свой канал?" : "Отписаться?", text: owner ? "Владение перейдёт администратору." : `Посты «${c.title}» больше не будут приходить.`, confirm: owner ? "Покинуть" : "Отписаться", danger: true });
+          const ok = await confirmModal({ title: owner ? tr("Leave your own channel?") : tr("Unsubscribe?"), text: owner ? tr("An admin will become the owner.") : tr("You’ll stop getting posts from “{title}”.", { title: c.title }), confirm: owner ? tr("Leave the channel") : tr("Unsubscribe"), danger: true });
           if (!ok) return;
           try { await api(`/api/conversations/${id}/leave`, { method: "POST", body: {} }); modal.close(); removeConv(id); }
           catch (e) { toast(e.message); }
         },
-      }, svg(ICON.leave), owner ? "Покинуть канал" : "Отписаться"));
+      }, svg(ICON.leave), owner ? tr("Leave channel") : tr("Unsubscribe")));
   }
   render();
 }
@@ -2108,12 +2137,12 @@ function addChannelAdmins(c) {
   let ids = [], btn;
   const picker = peoplePicker({ exclude: new Set(c.members.filter((m) => m.role !== "member").map((m) => m.id)), onChange: (v) => { ids = v; if (btn) btn.disabled = !ids.length; } });
   openModal({
-    title: "Администраторы канала",
-    body: h("div", { class: "stack" }, h("small", { class: "muted" }, "Администраторы могут публиковать посты и менять описание."), picker.node),
+    title: tr("Channel admins"),
+    body: h("div", { class: "stack" }, h("small", { class: "muted" }, tr("Admins can publish posts and edit the description.")), picker.node),
     actions: [
-      { label: "Отмена" },
+      { label: tr("Cancel") },
       {
-        label: "Назначить", kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; },
+        label: tr("Make admin"), kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; },
         onClick: async () => {
           try {
             upsertConv(await api(`/api/conversations/${c.id}/admins`, { method: "POST", body: { user_ids: ids } }));
@@ -2129,7 +2158,7 @@ function addChannelAdmins(c) {
 // ---------------------------------------------------------------- secret chats
 let startingSecret = false;
 async function startSecret(userId) {
-  if (!e2e.supported) { toast("Браузер не поддерживает шифрование"); return; }
+  if (!e2e.supported) { toast(tr("This browser doesn’t support encryption")); return; }
   if (startingSecret) return; // double click / Enter on the button while the dialog closes
   startingSecret = true;
   try {
@@ -2146,21 +2175,21 @@ function openNewSecret() {
   let ids = [], btn;
   const picker = peoplePicker({ exclude: new Set([state.me.id]), onChange: (v) => { ids = v; if (btn) btn.disabled = ids.length !== 1; } });
   openModal({
-    title: "Секретный чат",
+    title: tr("Secret chat"),
     body: h("div", { class: "stack" },
       h("p", { class: "secret-explain" }, svg(ICON.lock),
-        "Сквозное шифрование: ключи есть только на вашем устройстве и устройстве собеседника. Сервер видит лишь шифр. Только текст, без пересылки, можно включить автоудаление."),
+        tr("End-to-end encrypted: only your device and theirs hold the keys, and the server sees nothing but ciphertext. Messages can’t be forwarded, and you can make them disappear.")),
       picker.node),
     actions: [
-      { label: "Отмена" },
-      { label: "Начать", kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; }, onClick: () => { startSecret(ids[0]); } },
+      { label: tr("Cancel") },
+      { label: tr("Start"), kind: "btn-primary", ref: (b) => { btn = b; b.disabled = true; }, onClick: () => { startSecret(ids[0]); } },
     ],
   });
   setTimeout(() => picker.input.focus(), 50);
 }
 
 function ttlSelect(c) {
-  const sel = h("select", { class: "text-input", "aria-label": "Автоудаление сообщений" },
+  const sel = h("select", { class: "text-input", "aria-label": tr("Auto-delete messages") },
     TTL_OPTIONS.map(([v, label]) => h("option", { value: v, selected: v === (c.ttl || 0) }, label)));
   sel.addEventListener("change", async () => {
     try {
@@ -2172,7 +2201,7 @@ function ttlSelect(c) {
   return sel;
 }
 
-const TTL_OPTIONS = [[0, "Выключено"], [30, "30 секунд"], [300, "5 минут"], [3600, "1 час"], [86400, "1 день"], [604800, "1 неделя"]];
+const TTL_OPTIONS = [[0, tr("Off")], [30, tr("30 seconds")], [300, tr("5 minutes")], [3600, tr("1 hour")], [86400, tr("1 day")], [604800, tr("1 week")]];
 
 async function openSecretInfo(id) {
   const c = state.convs.get(id);
@@ -2181,25 +2210,25 @@ async function openSecretInfo(id) {
   const fp = await e2e.fingerprint(c).catch(() => null);
   const ttl = ttlSelect(c);
   const modal = openModal({
-    title: "Секретный чат",
+    title: tr("Secret chat"),
     body: h("div", { class: "stack" },
       h("div", { class: "profile-card" }, avatar(c.peer, { size: "xl", online: c.peer?.online }), h("h3", { class: "secret" }, c.title),
         h("p", { class: "muted" }, "@" + (c.peer?.username || ""))),
-      h("div", { class: "side-label" }, "Ключ шифрования"),
+      h("div", { class: "side-label" }, tr("Encryption key")),
       fp ? h("div", { class: "fingerprint" }, h("div", { class: "fp-emoji" }, fp.emoji), h("code", {}, fp.hex),
-        h("small", { class: "muted" }, "Сравните эти эмодзи с собеседником при встрече или по звонку. Если они совпадают, переписку никто не подменяет.")) : "",
-      !usable ? h("p", { class: "secret-explain warn" }, svg(ICON.lock), "Чат создан на другом устройстве, здесь его не расшифровать.") : "",
-      h("div", { class: "side-label" }, "Автоудаление сообщений"),
+        h("small", { class: "muted" }, tr("Compare these emoji with the other person face to face or on a call. If they match, nobody is tampering with your chat."))) : "",
+      !usable ? h("p", { class: "secret-explain warn" }, svg(ICON.lock), tr("This chat was started on another device and can’t be decrypted here.")) : "",
+      h("div", { class: "side-label" }, tr("Auto-delete messages")),
       ttl,
       h("button", {
         class: "btn btn-danger-ghost", type: "button",
         onclick: async () => {
-          const ok = await confirmModal({ title: "Удалить секретный чат?", text: "Чат и все сообщения исчезнут у обоих.", confirm: "Удалить", danger: true });
+          const ok = await confirmModal({ title: tr("Delete the secret chat?"), text: tr("The chat and all its messages will disappear for both of you."), confirm: tr("Delete"), danger: true });
           if (!ok) return;
           try { await api(`/api/conversations/${id}/leave`, { method: "POST", body: {} }); modal.close(); removeConv(id); }
           catch (e) { toast(e.message); }
         },
-      }, svg(ICON.trash), "Удалить секретный чат")),
+      }, svg(ICON.trash), tr("Delete secret chat"))),
   });
 }
 

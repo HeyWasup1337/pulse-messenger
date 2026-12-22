@@ -95,6 +95,15 @@ A chat in Pulse is a strip of chart-recorder paper.
 - Profile with an **avatar** (auto-cropped to 256×256 WebP) and display name. Changes reach your contacts live.
 - Light, dark or system **theme**. Mobile layout with sliding panes and a working back button / gesture.
 
+## Languages
+
+The whole interface is in **English and Russian**: pages, the app, calls, errors, notifications.
+
+- The language comes from `?lang=`, then the saved choice, then the browser; English is the default. People switch it on the public pages or in their profile (`chat/language.py`).
+- Messages in one chat reach readers in different languages, so the server sends facts ("group_created", by, title) and each client words them. Pushes are worded per device.
+- English texts in the code are the keys. Russian lives in `chat/locale/ru` (server, standard Django gettext) and `chat/static/chat/ru.js` (client). A test fails if a text has no translation.
+- After changing server texts: `cd chat && django-admin makemessages -l ru && django-admin compilemessages`.
+
 ## Run locally
 
 **Windows:** double-click `start.bat`. **macOS / Linux:** `./start.sh`.
@@ -108,7 +117,7 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
-python manage.py test chat        # 49 tests: API, WebSocket, calls, channels, E2E, SEO, ...
+python manage.py test chat        # 58 tests: API, WebSocket, calls, channels, E2E, SEO, ...
 ```
 
 ## Deploy (Docker: PostgreSQL + Redis)
@@ -127,7 +136,7 @@ This setup is tested with two workers and a user on each, chatting in real time.
 Only public pages are meant for search engines; everything behind the login stays private.
 
 - `/` shows a server-rendered landing page to visitors (one `h1`, semantic sections, a live-looking sample chat in plain HTML and CSS, WebP screenshots with `srcset`, no JS) and the app to signed-in users.
-- Each page has a `<title>`, meta description, canonical link, Open Graph and Twitter card tags (1200×630 preview image) and `lang="ru"`.
+- Each page has a `<title>`, meta description, canonical link, Open Graph and Twitter card tags (1200×630 preview image) and `lang`. Each language has its own address (`/` and `/?lang=ru`) linked with `hreflang`.
 - The landing page has JSON-LD (`WebSite`, `WebApplication`, `FAQPage`) for rich results.
 - `/robots.txt` and `/sitemap.xml` are generated from `SITE_URL`. The sitemap lists the landing and sign-up pages.
 - Chats, `/api/`, `/media/` and `/login/` are `noindex` (meta tag plus `X-Robots-Tag` header), so private data never reaches search results.

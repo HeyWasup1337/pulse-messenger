@@ -7,6 +7,7 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_GET, require_POST
 
 from . import attachments, gifs, profiles, push, realtime, services, stickers
@@ -21,7 +22,7 @@ class SignupForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "first_name")
-        labels = {"first_name": "Имя (как вас увидят другие)"}
+        labels = {"first_name": gettext_lazy("Name (what others will see)")}
 
 
 def signup(request):
@@ -138,7 +139,7 @@ def manifest(request):
     return JsonResponse({
         "name": "Pulse",
         "short_name": "Pulse",
-        "description": "Быстрый мессенджер",
+        "description": _("Real-time messenger"),
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
@@ -186,7 +187,7 @@ def api_messages(request, conversation_id):
 @api_login_required
 def api_direct(request):
     payload = json.loads(request.body or "{}")
-    conv, _ = services.get_or_create_direct(request.user, int(payload["user_id"]))
+    conv, _created = services.get_or_create_direct(request.user, int(payload["user_id"]))
     return JsonResponse(services.conversation_for(request.user, conv.id))
 
 
@@ -212,7 +213,7 @@ def api_group_create(request):
 @require_POST
 @api_login_required
 def api_group_add(request, conversation_id):
-    conv, msg, members, _ = services.add_members(request.user, conversation_id, _json(request).get("user_ids") or [])
+    conv, msg, members, _added = services.add_members(request.user, conversation_id, _json(request).get("user_ids") or [])
     realtime.conversation_changed(members, conv.id)
     realtime.broadcast(members, {"type": "message.new", "message": msg})
     return JsonResponse(services.conversation_for(request.user, conv.id))

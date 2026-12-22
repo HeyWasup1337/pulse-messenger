@@ -13,6 +13,8 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from django.conf import settings
+from django.utils import translation
+from django.utils.translation import gettext as _
 
 from . import services
 from .models import Conversation, Membership, PushSubscription
@@ -42,9 +44,10 @@ def subscribe(user, data):
     endpoint = str(data.get("endpoint") or "")
     keys = data.get("keys") or {}
     if not endpoint.startswith("https://") or not keys.get("p256dh") or not keys.get("auth"):
-        raise services.ChatError("bad_subscription", "Некорректная подписка")
+        raise services.ChatError("bad_subscription", _("Invalid subscription"))
     PushSubscription.objects.update_or_create(
-        endpoint=endpoint, defaults={"user": user, "p256dh": keys["p256dh"], "auth": keys["auth"]}
+        endpoint=endpoint, defaults={"user": user, "p256dh": keys["p256dh"], "auth": keys["auth"],
+                                      "language": translation.get_language() or settings.LANGUAGE_CODE}
     )
 
 
@@ -89,13 +92,11 @@ def notify_offline(message, member_ids):
     title = f"{name} · {conv['title']}" if conv.get("kind") == "group" else name
     payload = {
         "title": title,
-        "body": _preview(message),
         "conversation": message["conversation"],
         "url": f"/#/c/{message['conversation']}",
         "icon": (message.get("sender_info") or {}).get("avatar") or "/static/chat/icons/icon-192.png",
     }
-    for s in subs:
-        _pool.submit(_send_one, s.id, s.info(), payload)
+    _send_all(subs, payload, lambda: _preview(message))
 
 
 def notify_call(call):
@@ -107,30 +108,38 @@ def notify_call(call):
     caller = call["caller_card"]
     payload = {
         "title": caller["name"],
-        "body": "📹 Входящий видеозвонок" if call["video"] else "📞 Входящий звонок",
         "conversation": call["conversation"],
         "url": f"/#/c/{call['conversation']}",
         "icon": caller.get("avatar") or "/static/chat/icons/icon-192.png",
         "tag": "call-" + call["id"],
         "ttl": 45,
     }
+    _send_all(subs, payload, lambda: _("📹 Incoming video call") if call["video"] else _("📞 Incoming call"))
+
+
+def _send_all(subs, payload, body):
+    """`body()` words the text; it runs once per device, in that device's language."""
     for s in subs:
-        _pool.submit(_send_one, s.id, s.info(), payload)
+        with translation.override(s.language):
+            text = body()
+        _pool.submit(_send_one, s.id, s.info(), dict(payload, body=text))
 
 
 def _preview(m):
     if m.get("kind") == "sticker":
-        return "Стикер"
+        return _("Sticker")
     if m.get("encrypted"):
-        return "🔒 Новое сообщение"
+        return _("🔒 New message")
     if m.get("kind") == "call":
         status = (m.get("call") or {}).get("status")
         video = (m.get("call") or {}).get("video")
-        return ("📹 " if video else "📞 ") + ("Пропущенный видеозвонок" if video else "Пропущенный звонок") if status != "declined" else "📞 Звонок отклонён"
+        if status == "declined":
+            return _("📞 Call declined")
+        return _("📹 Missed video call") if video else _("📞 Missed call")
     if m.get("kind") == "image":
-        return "📷 " + (m.get("body") or "Фото")
+        return "📷 " + (m.get("body") or _("Photo"))
     if m.get("kind") == "voice":
-        return "🎤 Голосовое сообщение"
+        return _("🎤 Voice message")
     if m.get("kind") == "file":
-        return "📎 " + ((m.get("attachment") or {}).get("name") or "Файл")
+        return "📎 " + ((m.get("attachment") or {}).get("name") or _("File"))
     return (m.get("body") or "")[:140]

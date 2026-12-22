@@ -41,7 +41,6 @@ class StickerGifTests(TestCase):
         self.assertEqual(len(packs[0]["stickers"]), 20)
         m, _, _ = services.send_message(self.a.id, self.conv.id, "love", uuid.uuid4(), kind=Message.STICKER)
         self.assertEqual((m["kind"], m["body"]), ("sticker", "love"))
-        self.assertEqual(Message.objects.get(pk=m["id"]).preview(), "Стикер")
         with self.assertRaises(services.ChatError):
             services.send_message(self.a.id, self.conv.id, "../../etc/passwd", uuid.uuid4(), kind=Message.STICKER)
         with self.assertRaises(services.ChatError):

@@ -1,5 +1,7 @@
 // Small shared helpers: DOM, HTTP, formatting, icons.
 
+import { LANG, tr, trn } from "./i18n.js";
+
 export const $ = (id) => document.getElementById(id);
 
 export function h(tag, props = {}, ...children) {
@@ -47,9 +49,9 @@ export function upload(path, form, onProgress) {
     xhr.onload = () => {
       if (xhr.status === 401) { location.href = "/login/"; return; }
       if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response);
-      else reject(new Error(xhr.response?.message || "Не удалось отправить файл"));
+      else reject(new Error(xhr.response?.message || tr("Couldn’t send the file")));
     };
-    xhr.onerror = () => reject(new Error("Нет соединения"));
+    xhr.onerror = () => reject(new Error(tr("No connection")));
     xhr.send(form);
   });
 }
@@ -87,7 +89,7 @@ export function paintAvatar(node, who, { online = false, group = false } = {}) {
 
 export const avatar = (who, opts = {}) => paintAvatar(h("span", { class: `avatar ${opts.size || ""}` }), who, opts);
 
-const LOCALE = "ru-RU";
+const LOCALE = LANG === "ru" ? "ru-RU" : "en-GB"; // 24-hour time in both: it has to fit the axis
 export const fmtTime = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" });
 const fmtDay = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long" });
 const fmtDayYear = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric" });
@@ -98,8 +100,8 @@ export const sameDay = (a, b) => dayKey(a) === dayKey(b);
 export function dayLabel(d) {
   const today = new Date();
   const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-  if (sameDay(d, today)) return "Сегодня";
-  if (sameDay(d, yesterday)) return "Вчера";
+  if (sameDay(d, today)) return tr("Today");
+  if (sameDay(d, yesterday)) return tr("Yesterday");
   return (d.getFullYear() === today.getFullYear() ? fmtDay : fmtDayYear).format(d);
 }
 
@@ -108,25 +110,25 @@ export function listTime(iso) {
   return sameDay(d, new Date()) ? fmtTime.format(d) : fmtShort.format(d);
 }
 
-// "был(а) 5 минут назад", "был(а) вчера в 21:40" ...
+// "last seen 5 minutes ago", "last seen yesterday at 21:40" ...
 export function lastSeenText(iso) {
-  if (!iso) return "не в сети";
+  if (!iso) return tr("offline");
   const d = new Date(iso);
   const mins = Math.floor((Date.now() - d) / 60000);
-  if (mins < 1) return "был(а) только что";
-  if (mins < 60) return `был(а) ${mins} ${plural(mins, "минуту", "минуты", "минут")} назад`;
+  if (mins < 1) return tr("last seen just now");
+  if (mins < 60) return trn(mins, "last seen {n} minute ago", "last seen {n} minutes ago");
   const today = new Date();
   const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-  if (sameDay(d, today)) return `был(а) сегодня в ${fmtTime.format(d)}`;
-  if (sameDay(d, yesterday)) return `был(а) вчера в ${fmtTime.format(d)}`;
-  return `был(а) ${fmtShort.format(d)}`;
+  if (sameDay(d, today)) return tr("last seen today at {time}", { time: fmtTime.format(d) });
+  if (sameDay(d, yesterday)) return tr("last seen yesterday at {time}", { time: fmtTime.format(d) });
+  return tr("last seen {date}", { date: fmtShort.format(d) });
 }
 
 export function fmtBytes(n) {
-  if (n < 1024) return `${n} Б`;
-  if (n < 1024 ** 2) return `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} КБ`;
-  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} МБ`;
-  return `${(n / 1024 ** 3).toFixed(1)} ГБ`;
+  if (n < 1024) return tr("{n} B", { n });
+  if (n < 1024 ** 2) return tr("{n} KB", { n: (n / 1024).toFixed(n < 10240 ? 1 : 0) });
+  if (n < 1024 ** 3) return tr("{n} MB", { n: (n / 1024 ** 2).toFixed(1) });
+  return tr("{n} GB", { n: (n / 1024 ** 3).toFixed(1) });
 }
 
 export function fmtDuration(sec) {
@@ -134,18 +136,11 @@ export function fmtDuration(sec) {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }
 
-// Length of a pause in minutes: "40 мин", "3 ч", "2 ч 15 мин".
+// Length of a pause in minutes: "40 min", "3 h", "2 h 15 min".
 export function fmtPause(mins) {
   const hours = Math.floor(mins / 60), rest = Math.floor(mins % 60);
-  if (!hours) return `${rest} мин`;
-  return hours >= 6 || !rest ? `${hours} ч` : `${hours} ч ${rest} мин`;
-}
-
-export function plural(n, one, few, many) {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-  return many;
+  if (!hours) return tr("{m} min", { m: rest });
+  return hours >= 6 || !rest ? tr("{h} h", { h: hours }) : tr("{h} h {m} min", { h: hours, m: rest });
 }
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]|(?<![\w@])@[A-Za-z0-9_.+-]{2,150}/g;

@@ -12,6 +12,7 @@ import urllib.request
 from django.conf import settings
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils.translation import gettext as _
 
 from . import services
 
@@ -40,7 +41,7 @@ def _card(item):
 
 def search(query, limit=24):
     if not enabled():
-        raise services.ChatError("gifs_off", "Поиск GIF не настроен на сервере (TENOR_API_KEY)")
+        raise services.ChatError("gifs_off", _("GIF search isn’t set up on this server (TENOR_API_KEY)"))
     query = (query or "").strip()[:60]
     key = f"gifs:{query.lower()}"
     cached = cache.get(key)
@@ -51,7 +52,7 @@ def search(query, limit=24):
         data = _get("search", {**params, "q": query}) if query else _get("featured", params)
     except Exception as e:  # network or quota: show a friendly error, never a 500
         log.warning("tenor search failed: %s", e)
-        raise services.ChatError("gifs_unavailable", "GIF сейчас недоступны")
+        raise services.ChatError("gifs_unavailable", _("GIFs are unavailable right now"))
     results = [_card(i) for i in data.get("results", []) if i.get("media_formats")]
     cache.set(key, results, 600)
     return results
@@ -59,11 +60,11 @@ def search(query, limit=24):
 
 def _download(url):
     if not url.startswith("https://media.tenor.com/") and not url.startswith("https://media1.tenor.com/"):
-        raise services.ChatError("bad_gif", "Некорректный GIF")
+        raise services.ChatError("bad_gif", _("Invalid GIF"))
     with urllib.request.urlopen(url, timeout=10) as r:  # noqa: S310
         data = r.read(MAX_GIF_BYTES + 1)
     if len(data) > MAX_GIF_BYTES:
-        raise services.ChatError("too_big", "GIF слишком большой")
+        raise services.ChatError("too_big", _("The GIF is too large"))
     return data
 
 
@@ -71,13 +72,13 @@ def send(user, conversation_id, gif_id, client_id, reply_to=None):
     from .attachments import upload_message
 
     if not enabled():
-        raise services.ChatError("gifs_off", "Поиск GIF не настроен на сервере")
+        raise services.ChatError("gifs_off", _("GIF search isn’t set up on this server"))
     try:
         item = (_get("posts", {"ids": str(gif_id)[:40], "media_filter": "gif"}).get("results") or [None])[0]
     except Exception:
-        raise services.ChatError("gifs_unavailable", "GIF сейчас недоступны")
+        raise services.ChatError("gifs_unavailable", _("GIFs are unavailable right now"))
     url = ((item or {}).get("media_formats") or {}).get("gif", {}).get("url")
     if not url:
-        raise services.ChatError("not_found", "GIF не найден")
+        raise services.ChatError("not_found", _("GIF not found"))
     upload = SimpleUploadedFile("animation.gif", _download(url), content_type="image/gif")
     return upload_message(user, conversation_id, upload, {"client_id": client_id, "body": "", "reply_to": reply_to})

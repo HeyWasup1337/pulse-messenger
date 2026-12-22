@@ -1,0 +1,1 @@
+{% for code, name, url in language_urls %}{% if code != LANGUAGE_CODE %}<a class="lang-link" href="?lang={{ code }}" hreflang="{{ code }}" lang="{{ code }}">{{ name }}</a>{% endif %}{% endfor %}

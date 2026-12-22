@@ -1,6 +1,6 @@
 {% extends "chat/base.html" %}
-{% load static %}
-{% block title %}Pulse: мессенджер в реальном времени с чатами, каналами, звонками и шифрованием{% endblock %}
+{% load static i18n %}
+{% block title %}{% translate "Pulse: a real-time messenger with chats, channels, calls and encryption" %}{% endblock %}
 {% block body_class %}landing-page{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{% static 'chat/landing.css' %}">
@@ -13,7 +13,7 @@
       "@id": "{{ site_url }}/#website",
       "url": "{{ site_url }}/",
       "name": "Pulse",
-      "inLanguage": "ru"
+      "inLanguage": "{{ LANGUAGE_CODE }}"
     },
     {
       "@type": "WebApplication",
@@ -21,23 +21,23 @@
       "url": "{{ site_url }}/",
       "applicationCategory": "CommunicationApplication",
       "operatingSystem": "Web, Windows, macOS, Linux, Android, iOS",
-      "browserRequirements": "Требуется современный браузер с поддержкой WebSocket и WebRTC",
-      "inLanguage": "ru",
-      "image": "{{ site_url }}{% static 'chat/site/og.png' %}",
-      "screenshot": "{{ site_url }}{% static 'chat/site/group-light.webp' %}",
-      "description": "Мессенджер в реальном времени: личные чаты, группы и каналы, аудио- и видеозвонки, секретные чаты со сквозным шифрованием, стикеры, голосовые сообщения и push-уведомления.",
+      "browserRequirements": "{% translate "Requires a modern browser with WebSocket and WebRTC" %}",
+      "inLanguage": "{{ LANGUAGE_CODE }}",
+      "image": "{{ site_url }}{% static site_images|add:'og.png' %}",
+      "screenshot": "{{ site_url }}{% static site_images|add:'group-light.webp' %}",
+      "description": "{% translate "Real-time messenger: private chats, groups and channels, audio and video calls, end-to-end encrypted secret chats, stickers, voice messages and push notifications." %}",
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-      "featureList": ["Личные чаты и группы", "Каналы", "Аудио- и видеозвонки", "Секретные чаты со сквозным шифрованием", "Исчезающие сообщения", "Голосовые сообщения", "Стикеры и GIF", "Push-уведомления", "Установка как приложение (PWA)"]
+      "featureList": ["{% translate "Private chats and groups" %}", "{% translate "Channels" %}", "{% translate "Audio and video calls" %}", "{% translate "Secret chats with end-to-end encryption" %}", "{% translate "Disappearing messages" %}", "{% translate "Voice messages" %}", "{% translate "Stickers and GIFs" %}", "{% translate "Push notifications" %}", "{% translate "Installs as an app (PWA)" %}"]
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {"@type": "Question", "name": "Pulse бесплатный?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Да. Регистрация и все функции бесплатны, а исходный код открыт на GitHub."}},
-        {"@type": "Question", "name": "Нужно ли что-то устанавливать?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение (PWA)."}},
-        {"@type": "Question", "name": "Как работают секретные чаты?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может прочитать переписку."}}
+        {"@type": "Question", "name": "{% translate "Is Pulse free?" %}",
+         "acceptedAnswer": {"@type": "Answer", "text": "{% translate "Yes. Signing up and every feature are free, and the source code is open on GitHub." %}"}},
+        {"@type": "Question", "name": "{% translate "Do I need to install anything?" %}",
+         "acceptedAnswer": {"@type": "Answer", "text": "{% translate "No, Pulse runs in the browser. If you like, you can install it on your phone or computer as an app (PWA)." %}"}},
+        {"@type": "Question", "name": "{% translate "How do secret chats work?" %}",
+         "acceptedAnswer": {"@type": "Answer", "text": "{% translate "Messages are encrypted on your device (ECDH P-256 and AES-256-GCM). The server stores only ciphertext and can’t read the conversation." %}"}}
       ]
     }
   ]
@@ -46,69 +46,70 @@
 {% endblock %}
 {% block body %}
 <header class="l-nav">
-  <a class="brand" href="/" aria-label="Pulse, на главную">
+  <a class="brand" href="/" aria-label="{% translate "Pulse, home page" %}">
     <span class="brand-mark" aria-hidden="true"><svg viewBox="7 5 18 22"><path class="stem" d="M14 5h4a7 7 0 0 1 0 14h-1v8h-3z"/><path class="beat" d="M12.6 15v10a5 5 0 0 1 0-10z"/></svg></span>
     <span>Pulse</span>
   </a>
-  <nav class="l-nav-links" aria-label="Навигация">
-    <a href="#features">Возможности</a>
-    <a href="#security">Безопасность</a>
-    <a href="#faq">Вопросы</a>
-    <a class="btn btn-primary" href="{% url 'login' %}">Войти</a>
+  <nav class="l-nav-links" aria-label="{% translate "Navigation" %}">
+    <a href="#features">{% translate "Features" %}</a>
+    <a href="#security">{% translate "Security" %}</a>
+    <a href="#faq">{% translate "Questions" %}</a>
+    {% include "chat/_language.html" %}
+    <a class="btn btn-primary" href="{% url 'login' %}">{% translate "Log in" %}</a>
   </nav>
 </header>
 
 <main>
   <section class="l-hero graph-paper">
-    <h1>Мессенджер, в&nbsp;котором видно время</h1>
+    <h1>{% translate "A messenger where you can see time&nbsp;pass" %}</h1>
     <div class="l-axis">
       <div class="l-left l-lead">
-        <p>Ваши слова стоят справа от оси, слова собеседников слева. Чем дольше молчали, тем длиннее пустой отрезок между ними.</p>
+        <p>{% translate "Your words sit to the right of the axis, everyone else’s to the left. The longer the silence, the longer the empty stretch between them." %}</p>
       </div>
       <div class="l-right l-cta">
-        <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
-        <p>Бесплатно, работает в браузере</p>
+        <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">{% translate "Create account" %}</a>
+        <p>{% translate "Free, runs in your browser" %}</p>
       </div>
 
-      <div class="l-talk" role="img" aria-label="Пример переписки: утренние сообщения, три часа тишины, голосовое в полдень и собеседник, который печатает прямо сейчас">
-        <p class="t in" style="--i:0"><span>Макет готов, посмотришь?</span><time>09:12</time></p>
-        <p class="t out" style="--i:1"><span>Да, открою в поезде</span><time>09:13</time></p>
-        <p class="t gap" style="--i:2;--h:150px"><span>тишина 3 ч</span></p>
+      <div class="l-talk" role="img" aria-label="{% translate "A sample chat: morning messages, three hours of silence, a voice message at noon and someone typing right now" %}">
+        <p class="t in" style="--i:0"><span>{% translate "The layout’s ready, want to look?" %}</span><time>09:12</time></p>
+        <p class="t out" style="--i:1"><span>{% translate "Yes, I’ll open it on the train" %}</span><time>09:13</time></p>
+        <p class="t gap" style="--i:2;--h:150px"><span>{% translate "3 h of silence" %}</span></p>
         <p class="t in" style="--i:3"><span class="l-voice"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><i style="height:22%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:58%"></i><i style="height:30%"></i><i style="height:66%"></i><i style="height:100%"></i><i style="height:74%"></i><i style="height:40%"></i><i style="height:24%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:60%"></i><i style="height:34%"></i><i style="height:18%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:38%"></i><i style="height:20%"></i></span><time>12:16</time></p>
-        <p class="t out" style="--i:4"><span>Мне нравится второй вариант. Красный круг виден даже с другой стороны улицы</span><time>12:20</time></p>
-        <p class="t out more" style="--i:5"><span>Печатаем!</span></p>
+        <p class="t out" style="--i:4"><span>{% translate "I like the second one. You can see the red circle from across the street" %}</span><time>12:20</time></p>
+        <p class="t out more" style="--i:5"><span>{% translate "Let’s print it!" %}</span></p>
         <p class="t gap" style="--i:6;--h:70px"></p>
-        <p class="t live" style="--i:7"><svg viewBox="0 0 180 36"><path pathLength="100" d="M180 18h-22l-6-12-9 24-7-17-5 5h-24l-6-8-6 8H72l-7-14-9 26-8-18-5 6H0"/></svg><b></b><span>печатает</span></p>
+        <p class="t live" style="--i:7"><svg viewBox="0 0 180 36"><path pathLength="100" d="M180 18h-22l-6-12-9 24-7-17-5 5h-24l-6-8-6 8H72l-7-14-9 26-8-18-5 6H0"/></svg><b></b><span>{% translate "typing" %}</span></p>
       </div>
     </div>
   </section>
 
   <section class="l-live" aria-labelledby="live-title">
-    <h2 id="live-title">Красное происходит сейчас</h2>
+    <h2 id="live-title">{% translate "Red means right now" %}</h2>
     <div>
-      <p>Всё остальное в Pulse напечатано чернилами. Поэтому один взгляд на экран отвечает, где вас ждут прямо в эту минуту.</p>
+      <p>{% translate "Everything else in Pulse is printed in ink, so one glance at the screen tells you where you’re needed this minute." %}</p>
       <ul>
-        <li>собеседник в сети</li>
-        <li>кто-то печатает</li>
-        <li>есть непрочитанное</li>
-        <li>идёт запись голосового</li>
-        <li>вам звонят</li>
+        <li>{% translate "someone is online" %}</li>
+        <li>{% translate "someone is typing" %}</li>
+        <li>{% translate "there’s something unread" %}</li>
+        <li>{% translate "a voice message is recording" %}</li>
+        <li>{% translate "you’re getting a call" %}</li>
       </ul>
     </div>
   </section>
 
   <section class="l-app graph-paper" id="features" aria-labelledby="features-title">
-    <h2 id="features-title">Группа, где не теряется, кто и&nbsp;когда ответил</h2>
+    <h2 id="features-title">{% translate "Groups where you can tell who answered, and&nbsp;when" %}</h2>
     <picture>
-      <source srcset="{% static 'chat/site/group-dark-640.webp' %} 640w, {% static 'chat/site/group-dark.webp' %} 1920w" sizes="(max-width: 1240px) 94vw, 1160px" media="(prefers-color-scheme: dark)">
-      <img src="{% static 'chat/site/group-light.webp' %}" srcset="{% static 'chat/site/group-light-640.webp' %} 640w, {% static 'chat/site/group-light.webp' %} 1920w" sizes="(max-width: 1240px) 94vw, 1160px"
-           width="1280" height="860" loading="lazy" decoding="async" alt="Окно Pulse: список чатов и группа, где сообщения стоят по обе стороны оси времени">
+      <source srcset="{% static site_images|add:'group-dark-640.webp' %} 640w, {% static site_images|add:'group-dark.webp' %} 1920w" sizes="(max-width: 1240px) 94vw, 1160px" media="(prefers-color-scheme: dark)">
+      <img src="{% static site_images|add:'group-light.webp' %}" srcset="{% static site_images|add:'group-light-640.webp' %} 640w, {% static site_images|add:'group-light.webp' %} 1920w" sizes="(max-width: 1240px) 94vw, 1160px"
+           width="1280" height="860" loading="lazy" decoding="async" alt="{% translate "The Pulse window: a chat list and a group with messages on both sides of the time axis" %}">
     </picture>
     <dl class="l-list">
-      <div><dt>Группы и каналы</dt><dd>В группах есть роли, у каналов администраторы, публичная ссылка и подписчики.</dd></div>
-      <div><dt>Голосовые, фото и файлы</dt><dd>Голосовое видно как запись самописца, фото открываются сразу, файлы до 25&nbsp;МБ.</dd></div>
-      <div><dt>Ответы, правка, реакции</dt><dd>Можно закрепить важное, переслать в несколько чатов и найти любое сообщение.</dd></div>
-      <div><dt>Как приложение</dt><dd>Ставится на телефон и компьютер, присылает уведомления и открывается без сети.</dd></div>
+      <div><dt>{% translate "Groups and channels" %}</dt><dd>{% translate "Groups have roles. Channels have admins, a public link and subscribers." %}</dd></div>
+      <div><dt>{% translate "Voice, photos and files" %}</dt><dd>{% translate "Voice messages look like a chart recorder’s trace, photos open at once, and files can be up to 25&nbsp;MB." %}</dd></div>
+      <div><dt>{% translate "Replies, edits, reactions" %}</dt><dd>{% translate "Pin what matters, forward to several chats at once and find any message." %}</dd></div>
+      <div><dt>{% translate "As an app" %}</dt><dd>{% translate "Installs on phones and computers, sends notifications and opens offline." %}</dd></div>
     </dl>
     <div class="l-stickers" aria-hidden="true">
       <img src="{% static 'chat/stickers/hi.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/lol.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/coffee.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/love.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/cool.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/party.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/sleepy.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/rocket.svg' %}" width="128" height="128" loading="lazy" alt="">
@@ -116,45 +117,45 @@
   </section>
 
   <section class="l-secret" id="security" aria-labelledby="security-title">
-    <h2 id="security-title">Секретный чат сервер прочитать не&nbsp;может</h2>
+    <h2 id="security-title">{% translate "The server can’t read a secret&nbsp;chat" %}</h2>
     <div class="l-sides">
-      <div class="l-left"><h3>На вашем экране</h3><p class="l-plain">Ключ под третьим горшком слева</p></div>
-      <div class="l-right"><h3>На сервере</h3><p class="l-cipher">e1.9vQ2mXc7RkLw.Zt4hB8sNfY0aKpJ6uGdE3xWqCi5oTrVbMz1lHnSy7P2kDgFQ</p></div>
+      <div class="l-left"><h3>{% translate "On your screen" %}</h3><p class="l-plain">{% translate "The key is under the third pot from the left" %}</p></div>
+      <div class="l-right"><h3>{% translate "On the server" %}</h3><p class="l-cipher">e1.9vQ2mXc7RkLw.Zt4hB8sNfY0aKpJ6uGdE3xWqCi5oTrVbMz1lHnSy7P2kDgFQ</p></div>
     </div>
     <div class="l-notes">
-      <p>Ключи создаются на устройстве и не покидают его. Текст, фото, файлы и голосовые шифруются до отправки: ECDH P-256 и AES-256-GCM.</p>
-      <p>Сверьте отпечаток ключа по эмодзи и поставьте таймер: сообщения исчезнут через срок от 30 секунд до недели.</p>
+      <p>{% translate "Keys are made on your device and never leave it. Text, photos, files and voice are encrypted before they’re sent, with ECDH P-256 and AES-256-GCM." %}</p>
+      <p>{% translate "Compare the key’s emoji fingerprint and set a timer: messages disappear after anything from 30 seconds to a week." %}</p>
     </div>
   </section>
 
   <section class="l-call" aria-labelledby="calls-title">
-    <div class="l-rings" aria-hidden="true"><span>МВ</span></div>
+    <div class="l-rings" aria-hidden="true"><span>MV</span></div>
     <div>
-      <h2 id="calls-title">Звонок не&nbsp;пропустите</h2>
-      <p>Экран целиком становится красным, пока не ответите. Аудио и видео идут напрямую между вами, с демонстрацией экрана и сменой камеры.</p>
+      <h2 id="calls-title">{% translate "You won’t miss a&nbsp;call" %}</h2>
+      <p>{% translate "The whole screen turns red until you answer. Audio and video go directly between the two of you, with screen sharing and camera switching." %}</p>
     </div>
   </section>
 
   <section class="l-faq graph-paper" id="faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">Частые вопросы</h2>
+    <h2 id="faq-title">{% translate "Common questions" %}</h2>
     <div>
-      <details><summary>Pulse бесплатный?</summary><p>Да. Регистрация и все функции бесплатны, а исходный код открыт на <a href="{{ github_url }}" rel="noopener">GitHub</a>.</p></details>
-      <details><summary>Нужно ли что-то устанавливать?</summary><p>Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение (PWA).</p></details>
-      <details><summary>Как работают секретные чаты?</summary><p>Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может прочитать переписку.</p></details>
+      <details><summary>{% translate "Is Pulse free?" %}</summary><p>{% blocktranslate trimmed %}Yes. Signing up and every feature are free, and the source code is open on <a href="{{ github_url }}" rel="noopener">GitHub</a>.{% endblocktranslate %}</p></details>
+      <details><summary>{% translate "Do I need to install anything?" %}</summary><p>{% translate "No, Pulse runs in the browser. If you like, you can install it on your phone or computer as an app (PWA)." %}</p></details>
+      <details><summary>{% translate "How do secret chats work?" %}</summary><p>{% translate "Messages are encrypted on your device (ECDH P-256 and AES-256-GCM). The server stores only ciphertext and can’t read the conversation." %}</p></details>
     </div>
   </section>
 
   <section class="l-final graph-paper">
     <span class="l-end" aria-hidden="true"></span>
-    <h2>Следующее сообщение ваше</h2>
-    <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
+    <h2>{% translate "The next message is yours" %}</h2>
+    <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">{% translate "Create account" %}</a>
   </section>
 </main>
 
 <footer class="l-footer">
   <span>Pulse</span>
-  <a href="{{ github_url }}" rel="noopener">Код на GitHub</a>
-  <a href="{% url 'login' %}">Войти</a>
-  <a href="{% url 'signup' %}">Регистрация</a>
+  <a href="{{ github_url }}" rel="noopener">{% translate "Code on GitHub" %}</a>
+  <a href="{% url 'login' %}">{% translate "Log in" %}</a>
+  <a href="{% url 'signup' %}">{% translate "Sign up" %}</a>
 </footer>
 {% endblock %}

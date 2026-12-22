@@ -1,4 +1,5 @@
 // Dialogs built on <dialog> (native focus trap, Esc to close) and a reusable people picker.
+import { tr } from "./i18n.js";
 import { h, svg, ICON, api, avatar } from "./util.js";
 
 export function openModal({ title, body, actions = [], onClose, wide = false }) {
@@ -26,7 +27,7 @@ export function openModal({ title, body, actions = [], onClose, wide = false }) 
   dlg.append(
     h("header", { class: "modal-head" },
       h("h2", {}, title),
-      h("button", { class: "icon-btn", type: "button", "aria-label": "Закрыть", onclick: close }, svg(ICON.close))),
+      h("button", { class: "icon-btn", type: "button", "aria-label": tr("Close"), onclick: close }, svg(ICON.close))),
     h("div", { class: "modal-body" }, body),
     footer || "");
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
@@ -36,14 +37,14 @@ export function openModal({ title, body, actions = [], onClose, wide = false }) 
   return { close, el: dlg };
 }
 
-export function confirmModal({ title, text, confirm = "Да", danger = false }) {
+export function confirmModal({ title, text, confirm = tr("Yes"), danger = false }) {
   return new Promise((resolve) => {
     let answered = false;
     openModal({
       title,
       body: h("p", { class: "muted" }, text),
       actions: [
-        { label: "Отмена", onClick: () => { answered = true; resolve(false); } },
+        { label: tr("Cancel"), onClick: () => { answered = true; resolve(false); } },
         { label: confirm, kind: danger ? "btn-danger" : "btn-primary", onClick: () => { answered = true; resolve(true); } },
       ],
       onClose: () => { if (!answered) resolve(false); },
@@ -55,7 +56,7 @@ export function confirmModal({ title, text, confirm = "Да", danger = false }) 
 export function peoplePicker({ exclude = new Set(), onChange }) {
   const selected = new Map();
   const chips = h("div", { class: "chips" });
-  const input = h("input", { type: "search", placeholder: "Найти по имени или логину", autocomplete: "off", spellcheck: "false" });
+  const input = h("input", { type: "search", placeholder: tr("Search by name or username"), autocomplete: "off", spellcheck: "false" });
   const results = h("ul", { class: "list picker-results" });
   let seq = 0, timer = null;
 
@@ -73,7 +74,7 @@ export function peoplePicker({ exclude = new Set(), onChange }) {
   async function search() {
     const q = input.value.trim();
     const my = ++seq;
-    if (!q) { results.replaceChildren(h("li", { class: "picker-hint muted" }, "Начните вводить имя")); return; }
+    if (!q) { results.replaceChildren(h("li", { class: "picker-hint muted" }, tr("Start typing a name"))); return; }
     try {
       const { users } = await api(`/api/users?q=${encodeURIComponent(q)}`);
       if (my !== seq) return;
@@ -82,7 +83,7 @@ export function peoplePicker({ exclude = new Set(), onChange }) {
           avatar(u, { online: u.online }),
           h("div", { class: "item-main" }, h("div", { class: "item-name" }, u.name), h("div", { class: "item-preview" }, "@" + u.username)),
           h("span", { class: "check" }, svg(ICON.check))));
-      results.replaceChildren(...(rows.length ? rows : [h("li", { class: "picker-hint muted" }, "Никого не нашли")]));
+      results.replaceChildren(...(rows.length ? rows : [h("li", { class: "picker-hint muted" }, tr("No one found"))]));
     } catch { /* ignore */ }
   }
   input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 180); });
