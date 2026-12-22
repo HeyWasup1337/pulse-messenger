@@ -84,6 +84,7 @@ export function initCalls({ socket, toast, getMe }) {
     b.cam.classList.toggle("off", !call.cam);
     b.cam.firstChild.replaceWith(svg(call.cam ? ICON.video : ICON.videoOff));
     b.screen.classList.toggle("on", !!call.screen);
+    root.dataset.phase = ph;
     root.classList.toggle("has-remote-video", !!call.peerVideo);
     root.classList.toggle("has-local-video", call.cam || !!call.screen);
     root.classList.toggle("mirror", call.cam && !call.screen && call.facing === "user");

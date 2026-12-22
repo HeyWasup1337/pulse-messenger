@@ -1,8 +1,8 @@
 // Pulse — client. No framework, no build step.
 // One WebSocket per tab; the DOM is patched incrementally (the message list is never fully re-rendered on new events).
 import {
-  $, h, api, upload, uuid, hue, paintAvatar, avatar, fmtTime, sameDay, dayLabel, listTime,
-  fmtBytes, fmtDuration, plural, richText, svg, ICON, EMOJI_ONLY_RE, lastSeenText,
+  $, h, api, upload, uuid, tint, paintAvatar, avatar, fmtTime, sameDay, dayLabel, listTime,
+  fmtBytes, fmtDuration, fmtPause, plural, richText, svg, ICON, EMOJI_ONLY_RE, lastSeenText,
 } from "./util.js";
 import { QUICK_REACTIONS, openEmojiPicker, rememberEmoji, stickerUrl } from "./emoji.js";
 import { createSocket } from "./socket.js";
@@ -18,7 +18,7 @@ const el = {
   meBtn: $("me-btn"), newGroup: $("new-group"),
   empty: $("chat-empty"), head: $("chat-head"), back: $("back"), info: $("chat-info"), peerAvatar: $("peer-avatar"),
   peerName: $("peer-name"), peerStatus: $("peer-status"), scroller: $("scroller"), sentinel: $("sentinel"),
-  list: $("messages"), jump: $("jump"), jumpCount: $("jump-count"),
+  list: $("messages"), now: $("now"), jump: $("jump"), jumpCount: $("jump-count"),
   composerWrap: $("composer-wrap"), composer: $("composer"), input: $("input"), send: $("send"), mic: $("mic"),
   attach: $("attach"), fileInput: $("file-input"), tray: $("tray"),
   ctxBar: $("ctx-bar"), ctxIcon: $("ctx-icon"), ctxTitle: $("ctx-title"), ctxSnippet: $("ctx-snippet"), ctxCancel: $("ctx-cancel"),
@@ -199,7 +199,7 @@ function onMessageUpdate(m) {
   hist.msgs[i] = m;
   if (state.active !== m.conversation) return;
   const old = findNode(m);
-  if (old) old.replaceWith(messageNode(m, c, continues(hist.msgs[i - 1], m), continues(m, hist.msgs[i + 1])));
+  if (old) old.replaceWith(messageNode(m, c, hist.msgs[i - 1], hist.msgs[i + 1]));
   // Quotes of this message elsewhere in the chat.
   for (const q of el.list.querySelectorAll(`.quote[data-jump="${m.id}"] .q-text`)) q.textContent = previewText(m);
   if (state.mode?.msg.id === m.id && m.deleted) setMode(null);
@@ -453,6 +453,19 @@ function convNode(id) {
   return li;
 }
 
+// The chat list is a timeline too: it is split by how long ago each chat was last alive.
+function sectionOf(c) {
+  if (c.pinned) return "Закреплённые";
+  const at = new Date(c.last_message?.created_at || c.updated_at), now = new Date();
+  if (sameDay(at, now)) return "Сегодня";
+  return now - at < 7 * 24 * 3600 * 1000 ? "На неделе" : "Раньше";
+}
+const sectionNodes = new Map();
+function sectionNode(label) {
+  if (!sectionNodes.has(label)) sectionNodes.set(label, h("li", { class: "side-label", role: "presentation" }, label));
+  return sectionNodes.get(label);
+}
+
 function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
 
 function renderSidebar() {
@@ -472,8 +485,12 @@ function renderSidebar() {
   el.archiveUnread.hidden = state.showArchive || !archUnread;
   el.archiveUnread.textContent = archUnread;
 
-  convs.forEach((c, i) => {
+  const rows = []; // section labels and chats, in display order
+  for (const c of convs) {
+    const section = filter || state.showArchive ? "" : sectionOf(c);
+    if (section && section !== rows.section) { rows.section = section; rows.push(sectionNode(section)); }
     const li = convNode(c.id);
+    rows.push(li);
     const [av, main] = li.children;
     paintAvatar(av, c.peer || { id: c.id, name: c.title }, { online: c.peer?.online, group: c.kind === "group" });
     const nameNode = main.querySelector(".item-name");
@@ -510,13 +527,15 @@ function renderSidebar() {
     setText(badge, unread > 99 ? "99+" : String(unread));
     li.classList.toggle("active", state.active === c.id);
 
-    // Only move nodes whose position actually changed.
-    if (el.convs.children[i] !== li) el.convs.insertBefore(li, el.convs.children[i] || null);
+  }
+  // Only move nodes whose position actually changed.
+  rows.forEach((node, i) => {
+    if (el.convs.children[i] !== node) el.convs.insertBefore(node, el.convs.children[i] || null);
   });
-  while (el.convs.children.length > convs.length) el.convs.lastElementChild.remove();
+  while (el.convs.children.length > rows.length) el.convs.lastElementChild.remove();
 
   el.sideEmpty.hidden = state.convs.size > 0 || !!filter || state.showArchive;
-  el.chatsLabel.hidden = (!filter && state.convs.size === 0) || state.showArchive;
+  el.chatsLabel.hidden = !filter || !convs.length;
   document.title = totalUnread ? `(${totalUnread}) Pulse` : "Pulse";
   if (navigator.setAppBadge) navigator.setAppBadge(totalUnread).catch(() => {});
 }
@@ -907,7 +926,7 @@ async function openConversation(id, { force = false } = {}) {
   el.app.dataset.view = "chat";
   el.empty.hidden = true;
   el.head.hidden = el.scroller.hidden = el.composerWrap.hidden = false;
-  el.app.classList.toggle("is-group", state.convs.get(id).kind === "group");
+  for (const kind of ["group", "channel"]) el.app.classList.toggle(`is-${kind}`, state.convs.get(id).kind === kind);
   renderHeader();
   renderSidebarSoon();
   if (switching) { state.unseenBelow = 0; updateJump(); restoreDraft(id); }
@@ -980,6 +999,9 @@ function renderHeader() {
     s.className = "status" + (c.peer?.online ? " on" : "");
     s.textContent = c.peer?.online ? "в сети" : lastSeenText(c.peer?.last_seen);
   }
+  // The end of the time axis: a live trace while someone types, a beating dot while someone is there.
+  const someoneHere = c.kind !== "channel" && c.members.some((m) => m.online && m.id !== state.me?.id);
+  el.now.className = "now" + (typing ? " typing" : someoneHere ? " live" : "");
   el.callAudio.hidden = el.callVideo.hidden = !(c.kind === "direct" || c.kind === "secret");
   if (c.ttl && !typing) {
     const label = TTL_OPTIONS.find(([v]) => v === c.ttl)?.[1] || "";
@@ -1070,13 +1092,25 @@ function continues(a, b) {
   return tb - ta < GROUP_GAP_MS && sameDay(ta, tb);
 }
 
+// Silence is drawn to scale: the longer nobody wrote, the longer the empty stretch of the time axis
+// (logarithmic, so a night doesn't push the chat off the screen). Pauses of an hour or more are labelled.
+function paintPause(node, prev, m) {
+  const ta = prev && new Date(prev.created_at), tb = new Date(m.created_at);
+  const mins = prev && sameDay(ta, tb) ? Math.max(0, (tb - ta) / 60000) : 0;
+  if (!mins || continues(prev, m)) { node.style.removeProperty("--pause"); delete node.dataset.pause; return; }
+  node.style.setProperty("--pause", `${Math.round(Math.min(112, 14 * Math.log2(1 + mins / 5)))}px`);
+  if (mins >= 60) node.dataset.pause = `тишина ${fmtPause(mins)}`;
+  else delete node.dataset.pause;
+}
+
 function refreshGrouping(m, prev, next, node) {
   if (!node || m.kind === "system") return;
+  paintPause(node, prev, m);
   const start = !continues(prev, m), end = !continues(m, next);
   if (node.classList.contains("grp-start") === start && node.classList.contains("grp-end") === end) return;
   const c = state.convs.get(m.conversation);
   // In groups the sender's name/avatar sit at the group edges, so the node is rebuilt.
-  if (c?.kind === "group" && m.sender !== state.me?.id) { node.replaceWith(messageNode(m, c, !start, !end)); return; }
+  if (c?.kind === "group" && m.sender !== state.me?.id) { node.replaceWith(messageNode(m, c, prev, next)); return; }
   node.classList.toggle("grp-start", start);
   node.classList.toggle("grp-end", end);
 }
@@ -1090,13 +1124,14 @@ function buildNodes(msgs, prevBefore, nextAfter = null) {
     const d = new Date(m.created_at);
     if (!prev || !sameDay(new Date(prev.created_at), d)) frag.append(h("div", { class: "day" }, h("span", {}, dayLabel(d))));
     const next = msgs[i + 1] || nextAfter;
-    frag.append(messageNode(m, c, continues(prev, m), continues(m, next)));
+    frag.append(messageNode(m, c, prev, next));
     prev = m;
   });
   return frag;
 }
 
-function messageNode(m, c, contPrev, contNext) {
+function messageNode(m, c, prev, next) {
+  const contPrev = continues(prev, m), contNext = continues(m, next);
   if (m.kind === "system") {
     const node = h("div", { class: "sys", dataset: { cid: m.client_id } }, h("span", {}, m.body));
     if (m.id) node.dataset.id = m.id;
@@ -1109,6 +1144,7 @@ function messageNode(m, c, contPrev, contNext) {
   const att = m.deleted ? null : (m.localAttachment || m.attachment);
   const node = h("div", { class: `msg ${mine ? "out" : "in"}`, dataset: { cid: m.client_id } });
   if (m.id) node.dataset.id = m.id;
+  paintPause(node, prev, m);
   if (!contPrev) node.classList.add("grp-start");
   if (!contNext) node.classList.add("grp-end");
   if (m.deleted) node.classList.add("deleted");
@@ -1117,7 +1153,7 @@ function messageNode(m, c, contPrev, contNext) {
 
   const bubble = h("div", { class: "bubble" });
   if (group && !mine && !contPrev) {
-    bubble.append(h("div", { class: "sender", style: `--h:${hue(m.sender)}` }, sender?.name || "Участник"));
+    bubble.append(h("div", { class: "sender", style: tint(m.sender) }, sender?.name || "Участник"));
   }
   if (m.forwarded_from) {
     bubble.append(h("div", { class: "fwd" }, svg(ICON.forward), "Переслано от ", h("b", {}, m.forwarded_from.name || "")));
@@ -1125,7 +1161,7 @@ function messageNode(m, c, contPrev, contNext) {
   if (m.reply_to) {
     const r = m.reply_to;
     const who = r.sender === state.me?.id ? "Вы" : state.users.get(r.sender)?.name || "Сообщение";
-    bubble.append(h("button", { class: "quote", type: "button", dataset: { jump: r.id }, style: `--h:${hue(r.sender)}` },
+    bubble.append(h("button", { class: "quote", type: "button", dataset: { jump: r.id }, style: tint(r.sender) },
       h("b", {}, who), h("span", { class: "q-text" }, r.deleted ? "Сообщение удалено" : r.body || "Вложение")));
   }
   if (att) bubble.append(attachmentNode(m, att, mine));
@@ -1146,7 +1182,7 @@ function messageNode(m, c, contPrev, contNext) {
   const reactions = !m.deleted && reactionsNode(m);
   if (reactions) bubble.append(reactions);
 
-  if (group && !mine) node.append(!contNext ? avatar(sender || { id: m.sender, name: "?" }, { size: "sm" }) : h("span", { class: "avatar-gap" }));
+  if (group && !mine) node.append(!contPrev ? avatar(sender || { id: m.sender, name: "?" }, { size: "sm" }) : h("span", { class: "avatar-gap" }));
   node.append(bubble);
 
   if (mine && !m.deleted) {
@@ -1523,11 +1559,19 @@ function isNearBottom() {
 function isReading() {
   return document.visibilityState === "visible" && !el.scroller.hidden && isNearBottom() && atLiveEnd();
 }
+// Row heights settle after the first paint (content-visibility), photos load, the composer grows:
+// while the reader is at the end, any of that keeps them at the end.
+let pinnedToEnd = false;
+const endKeeper = new ResizeObserver(() => { if (pinnedToEnd) el.scroller.scrollTop = el.scroller.scrollHeight; });
+endKeeper.observe(el.list);
+endKeeper.observe(el.scroller);
 function scrollToBottom(smooth = false) {
+  pinnedToEnd = !smooth;
   requestAnimationFrame(() => el.scroller.scrollTo({ top: el.scroller.scrollHeight, behavior: smooth ? "smooth" : "instant" }));
 }
 function updateJump() {
   el.jump.hidden = el.scroller.hidden || (isNearBottom() && atLiveEnd());
+  el.now.hidden = !atLiveEnd();
   el.jumpCount.hidden = !state.unseenBelow;
   el.jumpCount.textContent = state.unseenBelow;
 }
@@ -1538,6 +1582,7 @@ el.scroller.addEventListener("scroll", () => {
   scrollQueued = true;
   requestAnimationFrame(() => {
     scrollQueued = false;
+    pinnedToEnd = el.scroller.scrollHeight - el.scroller.scrollTop - el.scroller.clientHeight < 8;
     if (isNearBottom()) { state.unseenBelow = 0; maybeMarkRead(); }
     updateJump();
   });

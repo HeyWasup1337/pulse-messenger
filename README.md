@@ -5,7 +5,7 @@ It has direct and group chats, photos, files and voice messages, replies, edits,
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white)
-![Channels](https://img.shields.io/badge/Channels-WebSockets-6366f1)
+![Channels](https://img.shields.io/badge/Channels-WebSockets-DC270D)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-ready-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-scale--out-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
@@ -22,6 +22,16 @@ It has direct and group chats, photos, files and voice messages, replies, edits,
   <img src="docs/screenshots/call.png" width="43%" alt="Incoming video call">
   <img src="docs/screenshots/secret.png" width="43%" alt="Secret chat with end-to-end encryption">
 </p>
+
+## Design
+
+A chat in Pulse is a strip of chart-recorder paper.
+
+- **Time is an axis.** Your messages stand to the right of it, everyone else's to the left, and the clock runs down the middle. In groups, whoever speaks sits on the axis.
+- **Silence takes up space.** The gap between two messages grows with the pause (on a logarithmic scale), and pauses of an hour or more are labelled.
+- **Red means now.** Unread, online, typing, recording and ringing are the only red things in the interface. An incoming call turns the whole screen red.
+- **Secret chats are off the record.** The paper disappears and the pane goes dark, in either theme.
+- One typeface, [Geologica](https://github.com/googlefonts/geologica) (OFL, self-hosted), one flat colour per person, no gradients. On phones the axis runs behind the messages.
 
 ## Features
 
@@ -116,7 +126,7 @@ This setup is tested with two workers and a user on each, chatting in real time.
 
 Only public pages are meant for search engines; everything behind the login stays private.
 
-- `/` shows a server-rendered landing page to visitors (one `h1`, semantic sections, WebP screenshots with `srcset`, lazy loading, no JS) and the app to signed-in users.
+- `/` shows a server-rendered landing page to visitors (one `h1`, semantic sections, a live-looking sample chat in plain HTML and CSS, WebP screenshots with `srcset`, no JS) and the app to signed-in users.
 - Each page has a `<title>`, meta description, canonical link, Open Graph and Twitter card tags (1200×630 preview image) and `lang="ru"`.
 - The landing page has JSON-LD (`WebSite`, `WebApplication`, `FAQPage`) for rich results.
 - `/robots.txt` and `/sitemap.xml` are generated from `SITE_URL`. The sitemap lists the landing and sign-up pages.
@@ -179,7 +189,7 @@ chat/
   static/chat/     app.js (UI), calls.js (WebRTC), e2e.js (WebCrypto), util.js, socket.js,
                    media.js (voice, viewer), modal.js, profile.js, emoji.js, sw.js
 config/            settings (env-driven), ASGI routing
-scripts/           icon generator
+scripts/           icon and sticker generators
 ```
 
 ## Configuration

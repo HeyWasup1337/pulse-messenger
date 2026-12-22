@@ -1,5 +1,5 @@
 // Pulse service worker: instant app shell, cached media, offline page, push notifications.
-const VERSION = "pulse-v7";
+const VERSION = "pulse-v8";
 const SHELL_CACHE = `${VERSION}-shell`;
 const MEDIA_CACHE = "pulse-media"; // attachment URLs are immutable, so this survives version bumps
 const MEDIA_LIMIT = 300;
@@ -15,6 +15,8 @@ const SHELL = [
   "/static/chat/emoji.js",
   "/static/chat/calls.js",
   "/static/chat/e2e.js",
+  "/static/chat/fonts/geologica-cyrillic.woff2",
+  "/static/chat/fonts/geologica-latin.woff2",
   "/static/chat/icons/icon-192.png",
 ];
 
