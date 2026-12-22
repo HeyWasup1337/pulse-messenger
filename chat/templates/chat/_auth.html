@@ -1,25 +1,31 @@
 {% extends "chat/base.html" %}
-{% block body_class %}auth-page{% endblock %}
+{% block body_class %}auth-page graph-paper{% endblock %}
 {% block body %}
-<main class="auth-card">
-  <div class="brand brand-lg">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
-    <span>Pulse</span>
+<main class="auth">
+  <div class="auth-intro">
+    <a class="brand brand-lg" href="/" aria-label="Pulse, на главную">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="7 5 18 22"><path class="stem" d="M14 5h4a7 7 0 0 1 0 14h-1v8h-3z"/><path class="beat" d="M12.6 15v10a5 5 0 0 1 0-10z"/></svg></span>
+      <span>Pulse</span>
+    </a>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p>{% block sub %}{% endblock %}</p>
   </div>
-  <h1>{% block heading %}{% endblock %}</h1>
-  <p class="muted">{% block sub %}{% endblock %}</p>
-  <form method="post" class="auth-form" novalidate>
-    {% csrf_token %}
-    {% if form.non_field_errors %}<div class="form-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
-    {% for field in form %}
-      <label class="field">
-        <span>{{ field.label }}</span>
-        {{ field }}
-        {% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
-      </label>
-    {% endfor %}
-    <button class="btn btn-primary btn-block" type="submit">{% block submit %}{% endblock %}</button>
-  </form>
-  <p class="auth-switch">{% block switch %}{% endblock %}</p>
+  <div class="auth-card">
+    {% block card %}
+    <form method="post" class="auth-form" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+      {% for field in form %}
+        <label class="field">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+      <button class="btn btn-primary btn-block" type="submit">{% block submit %}{% endblock %}</button>
+    </form>
+    <p class="auth-switch">{% block switch %}{% endblock %}</p>
+    {% endblock %}
+  </div>
 </main>
 {% endblock %}

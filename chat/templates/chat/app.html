@@ -8,7 +8,7 @@
   <aside class="sidebar" aria-label="Чаты">
     <header class="side-head">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="7 5 18 22"><path class="stem" d="M14 5h4a7 7 0 0 1 0 14h-1v8h-3z"/><path class="beat" d="M12.6 15v10a5 5 0 0 1 0-10z"/></svg></span>
         <span>Pulse</span>
       </div>
       <div class="me">
@@ -47,9 +47,10 @@
 
   <main class="chat" aria-live="off">
     <div class="chat-empty" id="chat-empty">
-      <div class="chat-empty-art" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></div>
-      <h2>Выберите чат</h2>
-      <p class="muted">или найдите человека через поиск</p>
+      <div>
+        <h2>Выберите чат</h2>
+        <p>или найдите человека через поиск</p>
+      </div>
     </div>
     <header class="chat-head" id="chat-head" hidden>
       <button class="icon-btn back" id="back" aria-label="Назад к чатам">
@@ -94,6 +95,7 @@
     <div class="scroller" id="scroller" hidden>
       <div class="sentinel" id="sentinel"><span class="spinner" aria-hidden="true"></span></div>
       <div class="msg-list" id="messages" role="log" aria-label="Сообщения"></div>
+      <div class="now" id="now" aria-hidden="true"><svg viewBox="0 0 180 36"><path pathLength="100" d="M180 18h-22l-6-12-9 24-7-17-5 5h-24l-6-8-6 8H72l-7-14-9 26-8-18-5 6H0"/></svg><i></i></div>
       <div class="sentinel" id="sentinel-bottom"><span class="spinner" aria-hidden="true"></span></div>
     </div>
     <button class="jump" id="jump" hidden aria-label="Вниз к новым сообщениям">

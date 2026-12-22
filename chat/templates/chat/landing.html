@@ -1,11 +1,9 @@
 {% extends "chat/base.html" %}
 {% load static %}
-{% block title %}Pulse — мессенджер в реальном времени: чаты, каналы, звонки и шифрование{% endblock %}
+{% block title %}Pulse: мессенджер в реальном времени с чатами, каналами, звонками и шифрованием{% endblock %}
 {% block body_class %}landing-page{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{% static 'chat/landing.css' %}">
-<link rel="preload" as="image" href="{% static 'chat/site/group-light.webp' %}" media="(prefers-color-scheme: light)">
-<link rel="preload" as="image" href="{% static 'chat/site/group-dark.webp' %}" media="(prefers-color-scheme: dark)">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -49,88 +47,113 @@
 {% block body %}
 <header class="l-nav">
   <a class="brand" href="/" aria-label="Pulse, на главную">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="7 5 18 22"><path class="stem" d="M14 5h4a7 7 0 0 1 0 14h-1v8h-3z"/><path class="beat" d="M12.6 15v10a5 5 0 0 1 0-10z"/></svg></span>
     <span>Pulse</span>
   </a>
   <nav class="l-nav-links" aria-label="Навигация">
     <a href="#features">Возможности</a>
     <a href="#security">Безопасность</a>
     <a href="#faq">Вопросы</a>
-    <a class="btn btn-ghost" href="{% url 'login' %}">Войти</a>
+    <a class="btn btn-primary" href="{% url 'login' %}">Войти</a>
   </nav>
 </header>
 
 <main>
-  <section class="l-hero">
-    <div class="l-hero-text">
-      <h1>Мессенджер в&nbsp;реальном времени</h1>
-      <p class="l-lead">Pulse — это чаты, группы и каналы, аудио- и видеозвонки и секретные чаты со сквозным шифрованием. Сообщения приходят мгновенно, работает в браузере и ставится на телефон как приложение.</p>
-      <div class="l-cta">
-        <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
-        <a class="btn btn-ghost btn-lg" href="{% url 'login' %}">У меня уже есть аккаунт</a>
+  <section class="l-hero graph-paper">
+    <h1>Мессенджер, в&nbsp;котором видно время</h1>
+    <div class="l-axis">
+      <div class="l-left l-lead">
+        <p>Ваши слова стоят справа от оси, слова собеседников слева. Чем дольше молчали, тем длиннее пустой отрезок между ними.</p>
       </div>
-      <p class="l-note">Бесплатно · без установки · <a href="{{ github_url }}" rel="noopener">открытый код</a></p>
+      <div class="l-right l-cta">
+        <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
+        <p>Бесплатно, работает в браузере</p>
+      </div>
+
+      <div class="l-talk" role="img" aria-label="Пример переписки: утренние сообщения, три часа тишины, голосовое в полдень и собеседник, который печатает прямо сейчас">
+        <p class="t in" style="--i:0"><span>Макет готов, посмотришь?</span><time>09:12</time></p>
+        <p class="t out" style="--i:1"><span>Да, открою в поезде</span><time>09:13</time></p>
+        <p class="t gap" style="--i:2;--h:150px"><span>тишина 3 ч</span></p>
+        <p class="t in" style="--i:3"><span class="l-voice"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><i style="height:22%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:58%"></i><i style="height:30%"></i><i style="height:66%"></i><i style="height:100%"></i><i style="height:74%"></i><i style="height:40%"></i><i style="height:24%"></i><i style="height:52%"></i><i style="height:88%"></i><i style="height:60%"></i><i style="height:34%"></i><i style="height:18%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:38%"></i><i style="height:20%"></i></span><time>12:16</time></p>
+        <p class="t out" style="--i:4"><span>Мне нравится второй вариант. Красный круг виден даже с другой стороны улицы</span><time>12:20</time></p>
+        <p class="t out more" style="--i:5"><span>Печатаем!</span></p>
+        <p class="t gap" style="--i:6;--h:70px"></p>
+        <p class="t live" style="--i:7"><svg viewBox="0 0 180 36"><path pathLength="100" d="M180 18h-22l-6-12-9 24-7-17-5 5h-24l-6-8-6 8H72l-7-14-9 26-8-18-5 6H0"/></svg><b></b><span>печатает</span></p>
+      </div>
     </div>
-    <picture class="l-shot">
-      <source srcset="{% static 'chat/site/group-dark.webp' %}" media="(prefers-color-scheme: dark)">
-      <img src="{% static 'chat/site/group-light.webp' %}" width="1280" height="820"
-           alt="Окно Pulse: список чатов и групповая переписка с ответом, файлом, фото и голосовым сообщением">
-    </picture>
   </section>
 
-  <section class="l-section" id="features" aria-labelledby="features-title">
-    <h2 id="features-title">Всё, что нужно для общения</h2>
-    <ul class="l-grid">
-      <li><h3>Мгновенные сообщения</h3><p>WebSocket доставляет сообщения, статусы «печатает» и «прочитано» без задержек. Ответы, правка, реакции, закрепы и пересылка.</p></li>
-      <li><h3>Группы и каналы</h3><p>Группы с ролями и каналы с администраторами, публичной ссылкой и счётчиком подписчиков.</p></li>
-      <li><h3>Звонки</h3><p>Аудио- и видеозвонки один на один через WebRTC: демонстрация экрана, смена камеры, звонок в свёрнутом окне.</p></li>
-      <li><h3>Голосовые, фото и файлы</h3><p>Запись голосовых с волной, быстрые превью фото, просмотрщик с жестами и загрузка любых файлов.</p></li>
-      <li><h3>Стикеры и GIF</h3><p>Собственный набор стикеров, эмодзи и поиск GIF прямо в поле ввода.</p></li>
-      <li><h3>Как приложение</h3><p>Устанавливается на телефон и компьютер, присылает push-уведомления и открывается даже без сети.</p></li>
-    </ul>
-  </section>
-
-  <section class="l-section l-split" id="security" aria-labelledby="security-title">
+  <section class="l-live" aria-labelledby="live-title">
+    <h2 id="live-title">Красное происходит сейчас</h2>
     <div>
-      <h2 id="security-title">Секретные чаты со сквозным шифрованием</h2>
-      <p>Ключи создаются на вашем устройстве и никогда его не покидают. Текст, фото, файлы и голосовые шифруются алгоритмами ECDH P-256 и AES-256-GCM. Сервер хранит только шифротекст.</p>
-      <ul class="l-checks">
-        <li>Сверка ключей по эмодзи-отпечатку</li>
-        <li>Исчезающие сообщения: от 30 секунд до недели</li>
-        <li>Поиск и пересылка не видят секретную переписку</li>
+      <p>Всё остальное в Pulse напечатано чернилами. Поэтому один взгляд на экран отвечает, где вас ждут прямо в эту минуту.</p>
+      <ul>
+        <li>собеседник в сети</li>
+        <li>кто-то печатает</li>
+        <li>есть непрочитанное</li>
+        <li>идёт запись голосового</li>
+        <li>вам звонят</li>
       </ul>
     </div>
-    <img src="{% static 'chat/site/secret-640.webp' %}" srcset="{% static 'chat/site/secret-640.webp' %} 640w, {% static 'chat/site/secret.webp' %} 1280w"
-         sizes="(max-width: 900px) 100vw, 560px" width="640" height="410" loading="lazy" decoding="async"
-         alt="Секретный чат Pulse с отпечатком ключа шифрования">
   </section>
 
-  <section class="l-section l-split l-split-rev" aria-labelledby="calls-title">
-    <div>
-      <h2 id="calls-title">Звонки и каналы</h2>
-      <p>Позвоните в один клик прямо из чата. Ведите канал для своей аудитории: подписчики читают посты и ставят реакции, а публикуют только администраторы.</p>
+  <section class="l-app graph-paper" id="features" aria-labelledby="features-title">
+    <h2 id="features-title">Группа, где не теряется, кто и&nbsp;когда ответил</h2>
+    <picture>
+      <source srcset="{% static 'chat/site/group-dark-640.webp' %} 640w, {% static 'chat/site/group-dark.webp' %} 1920w" sizes="(max-width: 1240px) 94vw, 1160px" media="(prefers-color-scheme: dark)">
+      <img src="{% static 'chat/site/group-light.webp' %}" srcset="{% static 'chat/site/group-light-640.webp' %} 640w, {% static 'chat/site/group-light.webp' %} 1920w" sizes="(max-width: 1240px) 94vw, 1160px"
+           width="1280" height="860" loading="lazy" decoding="async" alt="Окно Pulse: список чатов и группа, где сообщения стоят по обе стороны оси времени">
+    </picture>
+    <dl class="l-list">
+      <div><dt>Группы и каналы</dt><dd>В группах есть роли, у каналов администраторы, публичная ссылка и подписчики.</dd></div>
+      <div><dt>Голосовые, фото и файлы</dt><dd>Голосовое видно как запись самописца, фото открываются сразу, файлы до 25&nbsp;МБ.</dd></div>
+      <div><dt>Ответы, правка, реакции</dt><dd>Можно закрепить важное, переслать в несколько чатов и найти любое сообщение.</dd></div>
+      <div><dt>Как приложение</dt><dd>Ставится на телефон и компьютер, присылает уведомления и открывается без сети.</dd></div>
+    </dl>
+    <div class="l-stickers" aria-hidden="true">
+      <img src="{% static 'chat/stickers/hi.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/lol.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/coffee.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/love.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/cool.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/party.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/sleepy.svg' %}" width="128" height="128" loading="lazy" alt=""><img src="{% static 'chat/stickers/rocket.svg' %}" width="128" height="128" loading="lazy" alt="">
     </div>
-    <img src="{% static 'chat/site/call-640.webp' %}" srcset="{% static 'chat/site/call-640.webp' %} 640w, {% static 'chat/site/call.webp' %} 1280w"
-         sizes="(max-width: 900px) 100vw, 560px" width="640" height="410" loading="lazy" decoding="async"
-         alt="Видеозвонок в мессенджере Pulse">
   </section>
 
-  <section class="l-section" id="faq" aria-labelledby="faq-title">
+  <section class="l-secret" id="security" aria-labelledby="security-title">
+    <h2 id="security-title">Секретный чат сервер прочитать не&nbsp;может</h2>
+    <div class="l-sides">
+      <div class="l-left"><h3>На вашем экране</h3><p class="l-plain">Ключ под третьим горшком слева</p></div>
+      <div class="l-right"><h3>На сервере</h3><p class="l-cipher">e1.9vQ2mXc7RkLw.Zt4hB8sNfY0aKpJ6uGdE3xWqCi5oTrVbMz1lHnSy7P2kDgFQ</p></div>
+    </div>
+    <div class="l-notes">
+      <p>Ключи создаются на устройстве и не покидают его. Текст, фото, файлы и голосовые шифруются до отправки: ECDH P-256 и AES-256-GCM.</p>
+      <p>Сверьте отпечаток ключа по эмодзи и поставьте таймер: сообщения исчезнут через срок от 30 секунд до недели.</p>
+    </div>
+  </section>
+
+  <section class="l-call" aria-labelledby="calls-title">
+    <div class="l-rings" aria-hidden="true"><span>МВ</span></div>
+    <div>
+      <h2 id="calls-title">Звонок не&nbsp;пропустите</h2>
+      <p>Экран целиком становится красным, пока не ответите. Аудио и видео идут напрямую между вами, с демонстрацией экрана и сменой камеры.</p>
+    </div>
+  </section>
+
+  <section class="l-faq graph-paper" id="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">Частые вопросы</h2>
-    <details><summary>Pulse бесплатный?</summary><p>Да. Регистрация и все функции бесплатны, а исходный код открыт на <a href="{{ github_url }}" rel="noopener">GitHub</a>.</p></details>
-    <details><summary>Нужно ли что-то устанавливать?</summary><p>Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение (PWA).</p></details>
-    <details><summary>Как работают секретные чаты?</summary><p>Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может прочитать переписку.</p></details>
+    <div>
+      <details><summary>Pulse бесплатный?</summary><p>Да. Регистрация и все функции бесплатны, а исходный код открыт на <a href="{{ github_url }}" rel="noopener">GitHub</a>.</p></details>
+      <details><summary>Нужно ли что-то устанавливать?</summary><p>Нет, Pulse работает в браузере. По желанию его можно установить на телефон или компьютер как приложение (PWA).</p></details>
+      <details><summary>Как работают секретные чаты?</summary><p>Сообщения шифруются на устройстве (ECDH P-256 и AES-256-GCM). Сервер хранит только шифротекст и не может прочитать переписку.</p></details>
+    </div>
   </section>
 
-  <section class="l-final">
-    <h2>Начните общаться за минуту</h2>
+  <section class="l-final graph-paper">
+    <span class="l-end" aria-hidden="true"></span>
+    <h2>Следующее сообщение ваше</h2>
     <a class="btn btn-primary btn-lg" href="{% url 'signup' %}">Создать аккаунт</a>
   </section>
 </main>
 
 <footer class="l-footer">
-  <span>© Pulse</span>
-  <a href="{{ github_url }}" rel="noopener">GitHub</a>
+  <span>Pulse</span>
+  <a href="{{ github_url }}" rel="noopener">Код на GitHub</a>
   <a href="{% url 'login' %}">Войти</a>
   <a href="{% url 'signup' %}">Регистрация</a>
 </footer>

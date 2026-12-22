@@ -1,16 +1,9 @@
-{% extends "chat/base.html" %}
+{% extends "chat/_auth.html" %}
 {% block title %}Нет соединения · Pulse{% endblock %}
-{% block body_class %}auth-page{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
-{% block body %}
-<main class="auth-card" style="text-align:center">
-  <div class="brand brand-lg">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 17h5l3-7 4 13 3-6h5"/></svg></span>
-    <span>Pulse</span>
-  </div>
-  <h1>Нет соединения</h1>
-  <p class="muted">Проверьте интернет. Страница обновится сама, когда связь появится.</p>
-  <button class="btn btn-primary btn-block" onclick="location.reload()">Попробовать снова</button>
-</main>
+{% block heading %}Нет соединения{% endblock %}
+{% block sub %}Проверьте интернет. Страница обновится сама, когда связь появится.{% endblock %}
+{% block card %}
+<button class="btn btn-primary btn-block" onclick="location.reload()">Попробовать снова</button>
 <script>addEventListener("online", () => location.reload());</script>
 {% endblock %}

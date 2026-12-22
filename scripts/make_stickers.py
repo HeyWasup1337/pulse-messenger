@@ -8,10 +8,9 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "chat" / "static" / "chat" / "stickers"
 
 BODY = {
-    "violet": ("#8b8cf8", "#5b5ff0"), "teal": ("#5eead4", "#0ea5a4"), "sun": ("#fde68a", "#f59e0b"),
-    "rose": ("#fda4af", "#e11d48"), "sky": ("#93c5fd", "#3b82f6"), "lime": ("#bef264", "#65a30d"),
+    "cobalt": "#8ba0f5", "teal": "#55bdb0", "sun": "#f7c04a", "red": "#ff6b57", "sky": "#a5d0ef", "moss": "#b9cb62",
 }
-INK = "#1f2040"
+INK = "#14203f"
 
 
 def eyes(kind):
@@ -85,36 +84,32 @@ EXTRAS = {
 }
 
 STICKERS = [
-    ("hi", "violet", "dots", "smile", "wave", "Привет"),
-    ("love", "rose", "hearts", "smile", "heart", "Люблю"),
+    ("hi", "cobalt", "dots", "smile", "wave", "Привет"),
+    ("love", "red", "hearts", "smile", "heart", "Люблю"),
     ("lol", "sun", "happy", "grin", "sweat", "Ха-ха"),
     ("wow", "sky", "wide", "o", "sparkles", "Ого"),
     ("cool", "teal", "shades", "smile", None, "Круто"),
     ("sad", "sky", "sad", "frown", None, "Грустно"),
-    ("angry", "rose", "angry", "zigzag", None, "Злюсь"),
-    ("sleepy", "violet", "closed", "flat", "zzz", "Сплю"),
-    ("thinking", "lime", "dots", "flat", "question", "Хм"),
+    ("angry", "red", "angry", "zigzag", None, "Злюсь"),
+    ("sleepy", "cobalt", "closed", "flat", "zzz", "Сплю"),
+    ("thinking", "moss", "dots", "flat", "question", "Хм"),
     ("wink", "sun", "wink", "tongue", None, "Подмигнул"),
-    ("party", "violet", "happy", "grin", "party", "Ура"),
+    ("party", "cobalt", "happy", "grin", "party", "Ура"),
     ("like", "teal", "happy", "smile", "thumb", "Класс"),
     ("coffee", "sun", "closed", "smile", "coffee", "Кофе"),
-    ("fire", "rose", "stars", "grin", "fire", "Огонь"),
-    ("kiss", "rose", "closed", "kiss", "heart", "Чмок"),
-    ("gift", "lime", "stars", "grin", "gift", "Подарок"),
+    ("fire", "red", "stars", "grin", "fire", "Огонь"),
+    ("kiss", "red", "closed", "kiss", "heart", "Чмок"),
+    ("gift", "moss", "stars", "grin", "gift", "Подарок"),
     ("rocket", "sky", "wide", "grin", "rocket", "Поехали"),
-    ("ok", "lime", "dots", "smile", "ok", "Окей"),
+    ("ok", "moss", "dots", "smile", "ok", "Окей"),
     ("shock", "sun", "wide", "o", "sweat", "Шок"),
-    ("star", "violet", "stars", "o", "sparkles", "Восторг"),
+    ("star", "cobalt", "stars", "o", "sparkles", "Восторг"),
 ]
 
 
 def sticker(name, color, eye, mouth_kind, extra):
-    light, dark = BODY[color]
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-<defs><radialGradient id="g" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="{light}"/><stop offset="1" stop-color="{dark}"/></radialGradient></defs>
-<ellipse cx="128" cy="236" rx="70" ry="10" fill="#000" opacity=".12"/>
-<path d="M128 40c58 0 92 40 92 96s-30 92-92 92-92-36-92-92 34-96 92-96z" fill="url(#g)" stroke="#fff" stroke-width="8"/>
-<ellipse cx="96" cy="74" rx="22" ry="12" fill="#fff" opacity=".35" transform="rotate(-20 96 74)"/>
+<path d="M128 40c58 0 92 40 92 96s-30 92-92 92-92-36-92-92 34-96 92-96z" fill="{BODY[color]}" stroke="#fff" stroke-width="8"/>
 {cheeks()}{eyes(eye)}{mouth(mouth_kind)}{EXTRAS.get(extra, "")}
 </svg>
 '''

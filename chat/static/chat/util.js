@@ -58,7 +58,15 @@ export const uuid = () => (crypto.randomUUID ? crypto.randomUUID() :
   "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
     (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
-export const hue = (id) => (Number(id) * 47) % 360;
+// Everyone gets one flat colour (background, text on it), used for the avatar, the name and quotes.
+const TINTS = [
+  ["#2743b8", "#fff"], ["#f2b134", "#14203f"], ["#1c7a73", "#fff"], ["#b8562a", "#fff"],
+  ["#9cc4e4", "#14203f"], ["#5b6b2f", "#fff"], ["#d59ad0", "#14203f"], ["#4a5268", "#fff"],
+];
+export function tint(id) {
+  const [bg, fg] = TINTS[(Number(id) || 0) % TINTS.length];
+  return `--tint:${bg};--on-tint:${fg}`;
+}
 
 export function initials(name) {
   const parts = String(name || "?").trim().split(/\s+/);
@@ -71,7 +79,8 @@ export function paintAvatar(node, who, { online = false, group = false } = {}) {
   node.style.backgroundImage = img ? `url("${img}")` : "";
   node.textContent = img ? "" : group ? "" : initials(who?.name);
   if (group && !img) node.replaceChildren(svg(ICON.group));
-  node.style.setProperty("--h", hue(who?.id || 0));
+  for (const pair of tint(who?.id).split(";")) node.style.setProperty(...pair.split(":"));
+  node.classList.toggle("group", !!group);
   node.classList.toggle("online", !!online);
   return node;
 }
@@ -123,6 +132,13 @@ export function fmtBytes(n) {
 export function fmtDuration(sec) {
   sec = Math.max(0, Math.round(sec || 0));
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+// Length of a pause in minutes: "40 мин", "3 ч", "2 ч 15 мин".
+export function fmtPause(mins) {
+  const hours = Math.floor(mins / 60), rest = Math.floor(mins % 60);
+  if (!hours) return `${rest} мин`;
+  return hours >= 6 || !rest ? `${hours} ч` : `${hours} ч ${rest} мин`;
 }
 
 export function plural(n, one, few, many) {

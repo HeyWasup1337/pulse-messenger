@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbddd6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101a36" media="(prefers-color-scheme: dark)">
   <title>{% block title %}Pulse{% endblock %}</title>
   <meta name="description" content="{% block description %}Pulse — быстрый мессенджер в реальном времени: личные чаты, группы и каналы, аудио- и видеозвонки, секретные чаты со сквозным шифрованием.{% endblock %}">
   <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
@@ -23,7 +23,8 @@
   <meta name="twitter:card" content="summary_large_image">
   {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
   {% if yandex_verification %}<meta name="yandex-verification" content="{{ yandex_verification }}">{% endif %}
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236366f1'/><path d='M6 17h5l3-7 4 13 3-6h5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23fbddd6'/><path d='M14 5h4a7 7 0 0 1 0 14h-1v8h-3z' fill='%2314203f'/><path d='M12.6 15v10a5 5 0 0 1 0-10z' fill='%23dc270d'/></svg>">
+  <link rel="preload" as="font" type="font/woff2" href="{% static 'chat/fonts/geologica-cyrillic.woff2' %}" crossorigin>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{% static 'chat/icons/apple-touch-icon.png' %}">
   <meta name="apple-mobile-web-app-capable" content="yes">
